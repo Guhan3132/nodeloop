@@ -12,7 +12,10 @@ import { REPO_URL, SITE_URL } from "@/lib/site";
  */
 export const INSTALL_COMMAND = `npx shadcn@latest add "${SITE_URL}/r/approval-step.json"`;
 
-export const STORYBOOK_HREF = "/components/approval-step";
+/** The Patterns pages, opened on Approval. The landing calls this "Patterns" everywhere. */
+export const PATTERNS_HREF = "/components/approval-step";
+/** Old name, still imported by the header and footer. */
+export const STORYBOOK_HREF = PATTERNS_HREF;
 export const ALL_PATTERNS_HREF = "/components";
 export const CHANGELOG_HREF = `${REPO_URL}/blob/main/CHANGELOG.md`;
 
