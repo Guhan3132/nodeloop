@@ -14,10 +14,15 @@ const scenarios: Scenario[] = [
 /** Timers that are cleared when the demo resets or unmounts. */
 function useLater() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  return useCallback((ms: number, fn: () => void) => {
+  const clear = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
+  useEffect(() => clear, [clear]);
+  const later = useCallback((ms: number, fn: () => void) => {
     timers.current.push(setTimeout(fn, ms));
   }, []);
+  return { later, clear };
 }
 
 type Run = { request: ApprovalRequest; decision: ApprovalDecision; execution?: ApprovalExecution; decidedBy?: { name: string; at: string; note?: string }; statusNote?: string };
@@ -73,7 +78,7 @@ const refund1: ApprovalRequest = {
 };
 
 function RefundDemo() {
-  const later = useLater();
+  const { later, clear } = useLater();
   const [run, setRun] = useState<Run>({ request: refund1, decision: "pending" });
   const [after, setAfter] = useState<string>();
   const r = run.request;
@@ -128,7 +133,12 @@ function RefundDemo() {
             setAfter(`Refunded ${amount}. I told Dana and offered a $20 voucher for the rest.`);
           });
         }}
-        onCancel={() => setRun((x) => ({ ...x, decision: "approved", execution: { status: "failed", message: "Cancelled before it was sent. No money moved." } }))}
+        onCancel={() => {
+          // Stop the steps still scheduled, so a cancelled refund can never go on to "sent".
+          clear();
+          setRun((x) => ({ ...x, decision: "approved", execution: { status: "cancelled", message: "Cancelled before it was sent. No money moved." } }));
+          setAfter("Cancelled. Nothing was refunded; Dana is still waiting.");
+        }}
         onReject={() => setRun((x) => ({ ...x, decision: "rejected", decidedBy: { name: "you", at: "10:47" } }))}
         onFeedback={() => setAfter("Understood. I'll ask Dana for a photo of the damage first.")}
       />
@@ -178,7 +188,7 @@ const email1: ApprovalRequest = {
 };
 
 function EmailDemo() {
-  const later = useLater();
+  const { later } = useLater();
   const [run, setRun] = useState<Run>({ request: email1, decision: "pending" });
   const [after, setAfter] = useState<string>();
   const r = run.request;
@@ -261,14 +271,20 @@ const booking2: ApprovalRequest = {
   ],
   unchanged: "Unchanged: dates, room type, card •••• 4242.",
   evidence: [
-    { tone: "block", title: "The price went up before booking", text: "Your approval of €412.00 was not used. Nothing was booked or charged.", source: "Booking provider", checkedAt: "14:09" },
+    { tone: "info", title: "New quote", text: "From the booking provider, fetched again just before booking.", checkedAt: "14:09" },
   ],
   impact: ["Charges €468.00 to the team card now.", "Cancelling after 8 Jan costs €137."],
-  previous: { revision: 1, summary: "€412.00", status: "expired" },
+  previous: {
+    revision: 1,
+    summary: "€412.00",
+    status: "invalidated",
+    reason: "The price went up before booking. Nothing was booked or charged.",
+    recheckedAt: "14:09, just after you approved",
+  },
 };
 
 function BookingDemo() {
-  const later = useLater();
+  const { later } = useLater();
   const [run, setRun] = useState<Run>({ request: booking1, decision: "pending" });
   const [after, setAfter] = useState<string>();
   const r = run.request;
