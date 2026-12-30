@@ -790,7 +790,7 @@ function Outcome({
   return (
     <div className="mt-3">
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="rounded-lg border border-border px-3 py-2">
+        <div className="min-w-0 rounded-lg border border-border px-3 py-2 [overflow-wrap:anywhere]">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{decidedBy?.kind === "policy" ? "Authorised by" : "Decision"}</p>
           {decidedBy?.kind === "policy" ? (
             <p>{decidedBy.name}. No person approved this.</p>
@@ -806,7 +806,7 @@ function Outcome({
             {decidedBy && decidedBy.kind !== "policy" && ` · ${decidedBy.name}, ${decidedBy.at}`}
           </p>
         </div>
-        <div className="rounded-lg border border-border px-3 py-2" role="status">
+        <div className="min-w-0 rounded-lg border border-border px-3 py-2 [overflow-wrap:anywhere]" role="status">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">What happened</p>
           <p className={cn(s === "failed" || s === "unknown" ? "text-danger" : undefined)}>{execution?.message}</p>
           {execution?.facts && (

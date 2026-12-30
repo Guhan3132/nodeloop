@@ -206,7 +206,7 @@ function EmailDemo() {
               ],
               unchanged: "Unchanged: Cc, message text, attachment.",
               evidence: to === knownAddress ? [{ tone: "ok", title: "Known recipient", text: `You have emailed ${knownAddress} before.`, source: "Your Sent folder", checkedAt: "09:14" }] : email1.evidence,
-              previous: { revision: r.revision, summary: "draft to the earlier address", status: "replaced" },
+              previous: { revision: r.revision, summary: `draft to ${String(r.fields![0].value)}`, status: "replaced" },
             },
           });
         }}
