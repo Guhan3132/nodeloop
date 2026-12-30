@@ -76,7 +76,7 @@ export function Rail() {
         <ChevronDown size={16} aria-hidden className={cn(open && "rotate-180")} />
       </button>
 
-      <nav id={listId} aria-label="Patterns" className={cn("px-[18px] pb-6 lg:block", open ? "block" : "hidden")}>
+      <nav id={listId} aria-label="Patterns" className={cn("px-[18px] pb-6 lg:block lg:pb-24", open ? "block" : "hidden")}>
         <div className="border-t border-dashed border-border" />
 
         <h2 className="mx-2.5 mb-1.5 mt-4 text-xs font-normal text-muted-foreground">Available now</h2>

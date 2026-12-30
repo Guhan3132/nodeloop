@@ -122,12 +122,12 @@ export const refundChanged: ApprovalRequest = {
 };
 
 const you = (at: string, note?: string): DecidedBy => ({ name: "Alex Kim (you)", at, note });
-const done: ApprovalExecution = {
+const sent = (at = "10:47:12"): ApprovalExecution => ({
   status: "done",
-  message: "Refund sent at 10:47:12",
+  message: `Refund sent at ${at}`,
   facts: ["Processor ref RF-20931", "Refund email sent to Dana"],
   undo: "Can't be undone. Reversing it would mean charging the customer again.",
-};
+});
 
 /** The tabs, each the real card in one state of the refund flow. Every state stays live from there. */
 export const approvalStates: (StageTab & { run: Run; editing?: boolean })[] = [
@@ -141,7 +141,7 @@ export const approvalStates: (StageTab & { run: Run; editing?: boolean })[] = [
     run: { request: refund2, decision: "approved", decidedBy: you("10:47", "revised from $300 (policy limit)"), execution: { status: "running", progress: { label: "Sending to Visa •••• 4417…", step: 2, of: 3 } } },
   },
   { id: "changed", label: "Changed after OK", run: { request: refundChanged, decision: "pending" } },
-  { id: "receipt", label: "Receipt", run: { request: refund2, decision: "approved", decidedBy: you("10:47", "revised from $300 (policy limit)"), execution: done } },
+  { id: "receipt", label: "Receipt", run: { request: refund2, decision: "approved", decidedBy: you("10:47", "revised from $300 (policy limit)"), execution: sent() } },
   { id: "rejected", label: "Rejected", run: { request: refund1, decision: "rejected", decidedBy: { name: "you", at: "10:47" } } },
 ];
 
@@ -186,12 +186,14 @@ export function RefundFlow({ initial, editing }: { initial: Run; editing?: boole
         }}
         onApprove={() => {
           const amount = r.title.split(" ")[1];
-          const by = you("10:47", r.revision > 1 ? "revised from $300 (policy limit)" : undefined);
+          // The changed card was rechecked at 10:48, so approving it happens after that.
+          const late = r.previous?.status === "invalidated";
+          const by = you(late ? "10:49" : "10:47", late ? "approved again for the replacement card" : r.revision > 1 ? "revised from $300 (policy limit)" : undefined);
           setRun((x) => ({ ...x, decision: "submitting" }));
           later(500, () => setRun((x) => ({ ...x, decision: "approved", decidedBy: by, execution: { status: "queued", cancellable: true, message: "The refund has not been sent yet." } })));
           later(1900, () => setRun((x) => ({ ...x, execution: { status: "running", progress: { label: `Sending to ${String(r.fields?.find((f) => f.name === "to")?.value ?? "Visa •••• 4417").split(" (")[0]}…`, step: 2, of: 3 } } })));
           later(3300, () => {
-            setRun((x) => ({ ...x, execution: done }));
+            setRun((x) => ({ ...x, execution: sent(late ? "10:49:08" : "10:47:12") }));
             setAfter(`Refunded ${amount}. I told Dana and offered a $20 voucher for the rest.`);
           });
         }}

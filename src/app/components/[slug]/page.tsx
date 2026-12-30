@@ -7,6 +7,7 @@ import { A11yList, DosDonts, InPractice, PropsTable, Section, SituationTable, Us
 import { TAG_STYLE, tagBase } from "@/components/storybook/styles";
 import { ArrivesAtRelease, UpcomingStage } from "@/components/storybook/Upcoming";
 import { cn } from "@/lib/cn";
+import { depsOf } from "@/lib/prompts";
 import { SITE_URL } from "@/lib/site";
 import { getPattern, isAvailable, patterns, type Pattern } from "@/registry";
 import { stories } from "@/registry/demos";
@@ -142,7 +143,13 @@ function Released({ pattern }: { pattern: Pattern }) {
       <Section n={++n} title="Usage">
         <Usage install={`npx shadcn@latest add "${SITE_URL}/r/${slug}.json"`} usage={usage[slug]} file="Usage.tsx" />
         <p className="mt-3 text-[12.5px] text-muted-foreground">
-          Needs React, lucide-react and a <code className="text-foreground">cn</code> helper in <code className="text-foreground">@/lib/utils</code>. For the shorter{" "}
+          Needs React,{" "}
+          {depsOf(code).map((d) => (
+            <span key={d}>
+              <code className="text-foreground">{d}</code>,{" "}
+            </span>
+          ))}
+          and a <code className="text-foreground">cn</code> helper in <code className="text-foreground">@/lib/utils</code>. For the shorter{" "}
           <code className="text-foreground">@nodeloop/{slug}</code> form, add the registry once, as in{" "}
           <a href="/get-started" className="text-foreground underline underline-offset-2">
             Get started

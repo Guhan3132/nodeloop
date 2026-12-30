@@ -101,6 +101,24 @@ describe("Approval story", () => {
     expect(within(panel()).getByText(/Rejected/)).toBeInTheDocument();
   });
 
+  it("plays the scripted refund from Blocked through to the receipt", async () => {
+    const user = userEvent.setup();
+    render(<ApprovalStory code={shipped} />);
+    const panel = within(screen.getByRole("tabpanel"));
+
+    await user.click(panel.getByRole("button", { name: "Change to $200" }));
+    // An Edit the reviewer chose moves focus into the field.
+    expect(panel.getByDisplayValue("200.00")).toHaveFocus();
+    await user.click(panel.getByRole("button", { name: "Review revised request" }));
+    expect(await panel.findByRole("heading", { name: "Refund $200.00 to Dana Ortiz" })).toBeInTheDocument();
+
+    // Clicks in the first 600 ms after a new revision are ignored on purpose.
+    await new Promise((r) => setTimeout(r, 700));
+    await user.click(panel.getByRole("button", { name: "Refund $200" }));
+    expect(await panel.findByText("Refund sent at 10:47:12", undefined, { timeout: 5000 })).toBeInTheDocument();
+    expect(panel.getByText(/Refunded \$200\.00/)).toBeInTheDocument();
+  }, 10000);
+
   it("moves between tabs with the arrow keys", async () => {
     const user = userEvent.setup();
     render(<ApprovalStory code={shipped} />);
@@ -150,7 +168,9 @@ describe("Upcoming pattern page", () => {
 
     const region = screen.getByRole("region", { name: "Tool timeline is upcoming" });
     expect(within(region).getByRole("heading", { level: 2, name: "Tool timeline is upcoming" })).toBeInTheDocument();
-    expect(within(region).getByText(/only Approval ships/)).toBeInTheDocument();
+    expect(
+      within(region).getByText("It's built and in review, but not released. In v1.0 only Approval ships. The live preview, code and install open when this pattern is released."),
+    ).toBeInTheDocument();
     expect(within(region).getByRole("link", { name: "Open Approval" })).toHaveAttribute("href", "/components/approval-step");
     expect(within(region).getByRole("link", { name: "Follow the changelog" })).toBeInTheDocument();
     expect(within(region).getByText("Release date not set yet")).toBeInTheDocument();

@@ -4,7 +4,7 @@ import { Preview } from "@/components/Previews";
 import { cn } from "@/lib/cn";
 import { REPO_URL } from "@/lib/site";
 import type { Pattern } from "@/registry";
-import { displayName, firstAvailable, releaseLabel } from "./names";
+import { displayName, firstAvailable } from "./names";
 import { tool, toolIcon } from "./styles";
 
 const REASON_ID = "sb-release-reason";
@@ -79,7 +79,7 @@ export function UpcomingStage({ pattern }: { pattern: Pattern }) {
             {name} is upcoming
           </h2>
           <p className="mt-1.5 text-[13.5px] leading-normal text-muted-foreground">
-            It&apos;s built and in review, but not released. In {releaseLabel()} only {released ? displayName(released) : "Approval"} ships. The live preview, code and install open when this pattern is released.
+            It&apos;s built and in review, but not released. In v1.0 only Approval ships. The live preview, code and install open when this pattern is released.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Link

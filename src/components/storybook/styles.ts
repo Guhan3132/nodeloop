@@ -10,7 +10,8 @@ export const toolDark = `${toolShape} border-foreground bg-foreground px-2.5 tex
 
 export const TAG_STYLE = {
   available: "bg-success/10 text-success",
-  upcoming: "bg-primary/10 text-primary",
+  // Primary darkened a little, so the small tag text stays above 4.5:1 on the tinted fill and on the grey selected row.
+  upcoming: "bg-primary/10 text-[color-mix(in_oklab,var(--primary)_78%,black)]",
   planned: "bg-muted text-muted-foreground",
 };
 
