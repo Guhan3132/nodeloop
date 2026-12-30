@@ -2,7 +2,7 @@
 //   npx shadcn add https://<your-domain>/r/approval-step.json
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -11,9 +11,18 @@ const registryDir = join(root, "src/registry");
 const outDir = join(root, "public/r");
 mkdirSync(outDir, { recursive: true });
 
+// Only released patterns ship. The rest are built but upcoming: the Storybook shows them, the registry does not.
+// index.ts has no imports, so Node can load it directly, like site.ts above.
+const { available } = await import(pathToFileURL(join(registryDir, "index.ts")).href);
 const slugs = readdirSync(registryDir, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && available.includes(d.name))
   .map((d) => d.name);
+
+// Clear the files this script wrote last time, so an item that is no longer released is not served.
+// Only the top level: the pinned releases in public/r/v<version>/ are never touched.
+for (const f of readdirSync(outDir, { withFileTypes: true })) {
+  if (f.isFile() && (f.name.endsWith(".json") || f.name === "checksums.txt")) rmSync(join(outDir, f.name));
+}
 
 // Titles and summaries live in the TypeScript registry; read them without a TS loader.
 const meta = {};
