@@ -48,12 +48,22 @@ export function ProductWindow() {
           </div>
           <p className="text-[15px]">Casa Alfama fits at $2,640 all in. I need your approval to book it.</p>
           <ApprovalStep
-            title="Book Casa Alfama"
-            description="Charges the team card on file."
-            risk="medium"
-            details={["2 nights, 14 to 16 Nov", "8 guests", "Total: $2,640.00"]}
-            state={state}
-            autoFocus={false}
+            request={{
+              id: "book",
+              revision: 1,
+              title: "Book Casa Alfama for 8",
+              actionLabel: "Book for $2,640",
+              risk: "medium",
+              fields: [
+                { name: "dates", label: "Dates", value: "2 nights, 14 to 16 Nov" },
+                { name: "guests", label: "Guests", value: "8" },
+                { name: "total", label: "Total", value: "$2,640.00, team card •••• 4242" },
+              ],
+              evidence: [{ tone: "ok", title: "Under budget", text: "$360 below your $3,000 limit.", checkedAt: "just now" }],
+            }}
+            decision={state}
+            decidedBy={state !== "pending" ? { name: "you", at: "just now" } : undefined}
+            execution={state === "approved" ? { status: "done", message: "Booked · confirmation CA-2291", facts: ["$2,640.00 charged"] } : undefined}
             onApprove={() => setState("approved")}
             onReject={() => setState("rejected")}
           />

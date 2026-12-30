@@ -20,7 +20,7 @@ type Id = (typeof scenarios)[number]["id"];
 const card = "rounded-xl border border-border bg-background p-5 sm:p-6";
 
 function Scenario({ id }: { id: Id }) {
-  const [approval, setApproval] = useState<"pending" | "approved" | "rejected">("pending");
+  const [approval, setApproval] = useState<"pending" | "approved" | "rejected" | "trashed">("pending");
   switch (id) {
     case "stream":
       return (
@@ -34,12 +34,30 @@ function Scenario({ id }: { id: Id }) {
     case "destructive":
       return (
         <ApprovalStep
-          title="Delete 214 drafts"
-          description="Removes them for everyone on the team."
-          risk="high"
-          details={["Folder: Shared drafts", "Items: 214"]}
-          state={approval}
-          autoFocus={false}
+          request={{
+            id: "del",
+            revision: 1,
+            title: "Permanently delete 214 drafts",
+            actionLabel: "Delete 214 drafts",
+            reason: "You asked me to clear out drafts no one has opened this year.",
+            risk: "high",
+            fields: [
+              { name: "folder", label: "Folder", value: "Shared drafts" },
+              { name: "items", label: "Items", value: "214 drafts" },
+            ],
+            impact: ["Removes them for everyone on the team.", "They skip trash. No one, including admins, can recover them."],
+            safer: { label: "Move to trash instead", onSelect: () => setApproval("trashed") },
+            confirm: "I understand these 214 drafts will be gone for good",
+          }}
+          decision={approval === "trashed" ? "approved" : approval}
+          decidedBy={approval !== "pending" ? { name: "you", at: "just now" } : undefined}
+          execution={
+            approval === "trashed"
+              ? { status: "done", message: "Moved 214 drafts to trash", undo: "Restore them from trash within 30 days." }
+              : approval === "approved"
+                ? { status: "done", message: "Deleted 214 drafts", undo: "Can't be undone." }
+                : undefined
+          }
           onApprove={() => setApproval("approved")}
           onReject={() => setApproval("rejected")}
         />
