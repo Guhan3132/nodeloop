@@ -147,7 +147,7 @@ for (const sample of sampleThemes) {
     categories: ["theme"],
     cssVars: { light: t.light, dark: t.dark },
     docs: [
-      "Changes only the brand tokens (primary, primary-foreground, ring). Status colours and neutrals are not touched.",
+      "Changes only the brand tokens (primary, primary-foreground, primary-text, ring). Status colours and neutrals are not touched.",
       t.report.statusClash ? `Note: this colour is close to the ${t.report.statusClash} status colour. Check that badges and errors still stand out.` : "",
     ]
       .filter(Boolean)
