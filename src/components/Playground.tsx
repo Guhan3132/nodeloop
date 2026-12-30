@@ -8,7 +8,7 @@ import { toolsOf } from "@/lib/simulator/derive";
 import { tokens } from "@/lib/simulator/helpers";
 import type { AgentEvent, Step } from "@/lib/simulator/types";
 import { useAgentSimulator } from "@/lib/simulator/useAgentSimulator";
-import { ApprovalStep } from "@/registry/approval-step/approval-step";
+import { ApprovalStep, type ApprovalRequest } from "@/registry/approval-step/approval-step";
 import { AgentMark, ChatThread, type ChatMessage } from "@/registry/chat-thread/chat-thread";
 import { ConfidenceBadge } from "@/registry/confidence-badge/confidence-badge";
 import { PlanPreview, type PlanItem } from "@/registry/plan-preview/plan-preview";
@@ -122,6 +122,22 @@ type Block =
   | { kind: "confidence"; value: number; reason: string }
   | { kind: "sources"; event: Extract<AgentEvent, { type: "sources" }> };
 
+/** The simulator's approval event as an approval request: "To: sam@example.com" becomes a field. */
+function toRequest(e: Extract<AgentEvent, { type: "approval_required" }>): ApprovalRequest {
+  return {
+    id: e.id,
+    revision: 1,
+    title: e.title,
+    actionLabel: e.title,
+    reason: e.description,
+    risk: e.risk,
+    fields: e.details.map((d, i) => {
+      const at = d.indexOf(": ");
+      return at > 0 ? { name: `f${i}`, label: d.slice(0, at), value: d.slice(at + 2) } : { name: `f${i}`, label: "Detail", value: d };
+    }),
+  };
+}
+
 function toBlocks(events: AgentEvent[]): Block[] {
   const blocks: Block[] = [];
   for (const e of events) {
@@ -210,11 +226,10 @@ function PlaygroundChat() {
                   text: "",
                   content: (
                     <ApprovalStep
-                      title={b.event.title}
-                      description={b.event.description}
-                      risk={b.event.risk}
-                      details={b.event.details}
-                      state={b.resolved ?? "pending"}
+                      request={toRequest(b.event)}
+                      decision={b.resolved ?? "pending"}
+                      decidedBy={b.resolved ? { name: "you", at: "just now" } : undefined}
+                      execution={b.resolved === "approved" ? { status: "queued", message: "The agent reports the result below." } : undefined}
                       onApprove={() => sim.decide("approved")}
                       onReject={() => sim.decide("rejected")}
                     />

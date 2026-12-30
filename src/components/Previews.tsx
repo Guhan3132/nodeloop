@@ -23,12 +23,16 @@ const previews: Record<string, ReactNode> = {
   "confidence-badge": <ConfidenceBadge value={0.64} reason="Two sources say 5 to 7 days, one says up to 10." />,
   "approval-step": (
     <ApprovalStep
-      title="Book 8 flights"
-      description="Charges the team card on file."
-      risk="medium"
-      details={["Total: $2,376.00"]}
-      state="pending"
-      autoFocus={false}
+      request={{
+        id: "preview",
+        revision: 2,
+        title: "Refund $200.00 to Dana Ortiz",
+        actionLabel: "Refund $200",
+        risk: "medium",
+        fields: [{ name: "amount", label: "Amount", before: "$300.00", value: "$200.00" }],
+        evidence: [{ tone: "ok", title: "Within policy", text: "Limit $200 per order." }],
+      }}
+      decision="pending"
       onApprove={() => {}}
       onReject={() => {}}
     />

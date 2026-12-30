@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+**Breaking: Approval step is rebuilt.** It keeps the `approval-step` name and the `ApprovalStep` export, but the props are new. Pass a `request` object and a `decision` in place of `title`, `description`, `details`, `risk` and `state`.
+
+- Each request has an id and a revision. An approval is valid for that revision only, and an edit or a changed price or recipient makes a new revision that the reviewer reviews again
+- Evidence (source, checked time, a block when policy forbids it), impact, what stays the same, who is waiting and what happens with no answer
+- Steering: an Edit path and bounded alternatives such as "Change to $200". Rejection feedback is optional
+- `execution` is kept apart from the decision: queued, running, done, partial, failed or unknown. Resolved cards become a receipt with the decision and the real outcome side by side, and `decidedBy.kind: "policy"` marks actions no person approved
+- Also: defer, routing to another reviewer, a reviewer who may not decide, batches with items left out, one-time or timed permission scopes, expired, withdrawn and failed submissions
+- Focus is no longer moved into the card unless `autoFocus` is set, clicks in the first 600 ms are ignored, the approve button names the action, and each card has its own heading id
+- Migrating: `title` stays `request.title`; `description` becomes `request.reason`; each `details` line becomes a `request.fields` entry; `state` becomes `decision`; add `request.id`, `request.revision: 1` and `request.actionLabel`
+
 ## 0.9.0 (2026-11-18)
 
 Looply is now Nodeloop: the logo is a node in a loop, and the Looply name was already used elsewhere.
