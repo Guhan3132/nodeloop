@@ -54,13 +54,19 @@ export function AgentChat() {
 
       {approval && approval.state === "approval-requested" && (
         <ApprovalStep
-          title={`Run ${getToolName(approval)}`}
-          description="Charges the team card on file."
-          risk="medium"
-          details={[JSON.stringify(approval.input)]}
-          state="pending"
+          request={{
+            id: approval.approval.id,
+            revision: 1,
+            title: `Run ${getToolName(approval)}`,
+            actionLabel: `Run ${getToolName(approval)}`,
+            reason: "Charges the team card on file.",
+            risk: "medium",
+            // Turn raw tool input into labelled fields; the reviewer should never have to read JSON.
+            fields: Object.entries((approval.input ?? {}) as Record<string, unknown>).map(([name, value]) => ({ name, label: name, value: String(value) })),
+          }}
+          decision="pending"
           onApprove={() => addToolApprovalResponse({ id: approval.approval.id, approved: true })}
-          onReject={() => addToolApprovalResponse({ id: approval.approval.id, approved: false, reason: "The person said no" })}
+          onReject={(feedback) => addToolApprovalResponse({ id: approval.approval.id, approved: false, reason: feedback ?? "The person said no" })}
         />
       )}
 

@@ -20,7 +20,7 @@ It is meant to show how a good agent interface behaves, not only how it looks. E
 | Tool-call timeline | Act | What the agent did, with real outcomes, including failures |
 | Plan | Act | Before the run, steps you can edit and reorder; during it, a live checklist with done, now and next |
 | Multi-agent status | Act | Several agents at once, sorted by what needs you, with a one-line summary |
-| Approval step | Control | A human-in-the-loop gate whose friction scales with risk |
+| Approval step | Control | A decision card for consequential agent actions: evidence, steering, and a receipt that keeps consent apart from the outcome |
 | Tool permissions | Control | Allow, ask first or block per tool, with plain-words risk and a clear way to answer a request |
 | Prompt composer | Control | Modes, model and effort, `/` commands, `@` context, image paste, steering a running agent, and a full voice mode |
 | Agent memory | Control | What the agent remembers: editable, forgettable with undo, and switchable off |
