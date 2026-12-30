@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
-import { ALL_PATTERNS_HREF, CHANGELOG_HREF, STORYBOOK_HREF } from "@/components/landing/content";
+import { CHANGELOG_HREF, STORYBOOK_HREF } from "@/components/landing/content";
 import { focusRing } from "@/components/landing/ui";
 import { REPO_URL } from "@/lib/site";
 
 const links = [
-  { href: STORYBOOK_HREF, label: "Storybook" },
-  { href: ALL_PATTERNS_HREF, label: "Patterns" },
+  { href: STORYBOOK_HREF, label: "Patterns" },
   { href: "/tokens", label: "Foundations" },
   { href: "/about", label: "About" },
   { href: CHANGELOG_HREF, label: "Changelog", external: true },

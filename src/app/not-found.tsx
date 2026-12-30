@@ -15,7 +15,7 @@ export default function NotFound() {
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/components" className="rounded-lg bg-foreground px-5 py-3 text-sm font-medium text-background hover:opacity-90 sm:py-2.5">
-          Open the components
+          Browse patterns
         </Link>
         <Link href="/get-started" className="rounded-lg border border-border bg-card px-5 py-3 text-sm font-medium hover:bg-muted sm:py-2.5">
           Get started

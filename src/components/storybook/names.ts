@@ -1,6 +1,6 @@
 import { LATEST_RELEASE, available, categories, isAvailable, patterns, planned, type Category, type Pattern } from "@/registry";
 
-/** Shorter names for the Storybook rail and page titles. The registry titles stay as they are for search and the CLI. */
+/** Shorter names for the Patterns rail and page titles. The registry titles stay as they are for search and the CLI. */
 const shortNames: Record<string, string> = {
   "approval-step": "Approval",
   "tool-timeline": "Tool timeline",

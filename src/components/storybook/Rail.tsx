@@ -13,8 +13,8 @@ import { TAG_STYLE, tagBase } from "./styles";
 const tag = cn("ml-auto", tagBase);
 
 /**
- * The Storybook rail: Available now, Upcoming (by category) and Planned, all from the registry.
- * Planned items have no page yet, so they are plain text. Below lg it folds behind a button.
+ * The Patterns rail: Available now, Upcoming (by category) and Planned, all from the registry.
+ * Planned items have no page yet, so they are plain text. Below lg it is a top bar and the list folds behind a button.
  */
 export function Rail() {
   const path = usePathname();
@@ -53,31 +53,40 @@ export function Rail() {
   const currentName = [...groups.available, ...groups.upcoming.flatMap((g) => g.items)].find((p) => path === `/components/${p.slug}`);
 
   return (
-    <aside className="border-b border-border lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
-      <div className="flex items-center justify-between px-5 py-4 lg:px-[18px] lg:pt-7">
-        <Link href="/" className="flex items-center gap-2 text-[16px] font-semibold">
+    // lg up: pinned to the top of the window at full height with its own scroll. There is no site header on
+    // these pages, so the offset is 0 (it used to be top-16 with 100dvh - 4rem, which left an empty band above).
+    // Below lg: a sticky top bar; the menu opens under it and scrolls on its own.
+    <aside className="sticky top-0 z-30 border-b border-border bg-background lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:border-b-0 lg:border-r">
+      <div className="flex min-h-14 items-center gap-3 px-4 sm:px-5 lg:min-h-0 lg:px-[18px] lg:pb-4 lg:pt-5">
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <Logo size={24} />
           Nodeloop
         </Link>
-        <span className="rounded-md border border-border px-1.5 py-px font-mono text-[11px] text-muted-foreground">{version}</span>
+        <span className="hidden rounded-md border border-border px-1.5 py-px font-mono text-[11px] text-muted-foreground min-[400px]:inline lg:ml-auto">{version}</span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((o) => !o)}
+          className="ml-auto flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium pointer-coarse:min-h-11 lg:hidden"
+        >
+          <span className="truncate">
+            <span className="hidden text-muted-foreground sm:inline">Pattern: </span>
+            {currentName ? displayName(currentName) : "Patterns"}
+          </span>
+          <ChevronDown size={16} aria-hidden className={cn("shrink-0", open && "rotate-180")} />
+        </button>
       </div>
 
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((o) => !o)}
-        className="mx-5 mb-3 flex min-h-11 w-[calc(100%-2.5rem)] items-center justify-between rounded-lg border border-border bg-card px-3 text-sm font-medium lg:hidden"
+      <nav
+        id={listId}
+        aria-label="Patterns"
+        className={cn(
+          "max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border px-[18px] pb-24 lg:block lg:max-h-none lg:overflow-visible lg:border-t-0",
+          open ? "block" : "hidden",
+        )}
       >
-        <span>
-          <span className="text-muted-foreground">Pattern: </span>
-          {currentName ? displayName(currentName) : "Choose"}
-        </span>
-        <ChevronDown size={16} aria-hidden className={cn(open && "rotate-180")} />
-      </button>
-
-      <nav id={listId} aria-label="Patterns" className={cn("px-[18px] pb-6 lg:block lg:pb-24", open ? "block" : "hidden")}>
-        <div className="border-t border-dashed border-border" />
+        <div className="hidden border-t border-dashed border-border lg:block" />
 
         <h2 className="mx-2.5 mb-1.5 mt-4 text-xs font-normal text-muted-foreground">Available now</h2>
         <ul>{groups.available.map((p) => item(p.slug, displayName(p), "available"))}</ul>

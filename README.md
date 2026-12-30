@@ -111,7 +111,7 @@ Contrast is checked for you, and status colours (success, warning, danger) never
 
 ```
 src/
-  app/                    Pages: gallery, /components/[slug] (the Storybook), /playground
+  app/                    Pages: gallery, /components/[slug] (the Patterns pages), /playground
   components/             Site UI: header, gallery, preview frame, copy menu, playground
   lib/
     simulator/            The scripted-agent engine and event types
