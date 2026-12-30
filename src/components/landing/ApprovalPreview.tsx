@@ -63,14 +63,17 @@ export function ApprovalPreview() {
   // Bumped on reset so the card starts fresh (closes any open editor).
   const [gen, setGen] = useState(0);
 
+  // The reset button unmounts itself, so focus goes back to the preview instead of falling to the page.
+  const wrapRef = useRef<HTMLDivElement>(null);
   const reset = () => {
     clear();
     setRun({ request: first, decision: "pending" });
     setGen((g) => g + 1);
+    wrapRef.current?.focus();
   };
 
   return (
-    <div className="w-full">
+    <div ref={wrapRef} tabIndex={-1} className="w-full rounded-[14px] outline-none">
       <ApprovalStep
         key={`${r.id}-${gen}`}
         request={r}
@@ -78,6 +81,7 @@ export function ApprovalPreview() {
         execution={run.execution}
         decidedBy={run.decidedBy}
         statusNote={run.statusNote}
+        className="sm:shadow-[0_1px_2px_rgba(16,16,20,0.04),0_18px_40px_-18px_rgba(16,16,20,0.22)]"
         reviewers={run.decision === "routed" ? [{ name: "Morgan Lee", role: "support manager", status: "not-opened" }] : undefined}
         onRoute={r.revision === 1 ? () => setRun((x) => ({ ...x, decision: "routed", statusNote: "Sent to Morgan Lee with the policy attached. Dana is still waiting." })) : undefined}
         routeLabel="Send to a manager"

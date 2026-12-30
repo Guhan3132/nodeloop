@@ -172,7 +172,7 @@ export default function Home() {
                 <Skeleton w="80%" />
               </div>
             </div>
-            <div className="col-start-1 row-start-1 w-full justify-self-center sm:mb-24 sm:mt-[120px] sm:max-w-[652px] sm:px-4">
+            <div className="col-start-1 row-start-1 w-full justify-self-center sm:mb-24 sm:mt-[156px] xl:mt-[124px] sm:max-w-[652px] sm:px-4">
               <ApprovalPreview />
             </div>
           </div>

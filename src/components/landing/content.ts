@@ -55,5 +55,5 @@ export const upcomingPatterns: LandingPattern[] = patterns
 
 export const plannedPatterns = planned;
 
-/** The first available pattern leads the page. v1.0 ships Approval only. */
+/** The first available pattern leads the page. The first release ships Approval only. */
 export const lead: LandingPattern = availablePatterns[0] ?? toLanding(patterns[0]);
