@@ -29,6 +29,10 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+// Vercel sets VERCEL_ENV to "preview" for every build that is not production, including the staging branch.
+// Those builds must never be indexed, so search engines only ever list the production site.
+const isPreview = process.env.VERCEL_ENV === "preview";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Patterns merged in 0.5.0: their pages move to the pattern that now holds them, and their
@@ -49,7 +53,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: isPreview ? [...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" }] : securityHeaders },
       // The registry is fetched cross-origin by the shadcn CLI and by tools.
       {
         source: "/r/:path*",
