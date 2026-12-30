@@ -174,6 +174,10 @@ type Props = {
   onFeedback?: (text: string) => void;
   /** Focus the safe choice when the card appears. Off by default: streamed cards never steal focus. */
   autoFocus?: boolean;
+  /** Open with the editor showing, for docs and stories. Focus is not moved into it on mount. */
+  defaultEditing?: boolean;
+  /** Draft values the editor opens with when `defaultEditing` is set, such as { amount: "200.00" }. */
+  defaultDrafts?: Record<string, string>;
   className?: string;
 };
 
@@ -245,6 +249,8 @@ export function ApprovalStep(props: Props) {
     showReviewer = true,
     retention,
     autoFocus = false,
+    defaultEditing = false,
+    defaultDrafts,
     className,
   } = props;
 
@@ -259,8 +265,8 @@ export function ApprovalStep(props: Props) {
   const [ack, setAck] = useState(false);
   const [selected, setSelected] = useState<string[]>(() => (r.items ?? []).filter((i) => i.selected !== false).map((i) => i.id));
   const [scope, setScope] = useState(r.scopes?.[0]?.id);
-  const [editing, setEditing] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [editing, setEditing] = useState(defaultEditing);
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => (defaultEditing && defaultDrafts) || {});
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState("");
   const [feedbackSent, setFeedbackSent] = useState(false);
@@ -274,6 +280,8 @@ export function ApprovalStep(props: Props) {
   const editRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const cardRef = useRef<HTMLElement>(null);
+  /** Set by Edit, so the editor takes focus when it opens. */
+  const focusEditor = useRef(false);
   /** True while focus is inside this card. Only then may a state change move focus. */
   const focusInside = useRef(false);
 
@@ -333,6 +341,7 @@ export function ApprovalStep(props: Props) {
 
   const startEdit = (draft?: Record<string, string>) => {
     setDrafts(draft ?? {});
+    focusEditor.current = true;
     setEditing(true);
   };
 
@@ -427,7 +436,11 @@ export function ApprovalStep(props: Props) {
   useEffect(() => {
     if (editing) {
       editKey.current = key;
-      cardRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
+      // Only an Edit the reviewer chose moves focus; an editor that opens with the card (defaultEditing) leaves it alone.
+      if (focusEditor.current) {
+        focusEditor.current = false;
+        cardRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
+      }
     } else if (editKey.current === key && focusInside.current) {
       editRef.current?.focus();
     }
