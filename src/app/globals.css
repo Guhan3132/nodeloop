@@ -6,9 +6,20 @@
 /* A .light element inside a .dark one switches back, so a single preview can be forced light. */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
+/* One webfont for the whole site: IBM Plex Sans. Code uses the system monospace, so nothing else loads. */
+/* Components read --font-sans and --font-mono, so once installed they take the host app's fonts. */
 @theme inline {
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Board 16 radii, as rounded-control, rounded-inset, rounded-card and rounded-stage. Site only: the
+   default rounded-lg and rounded-xl stay as they are, so previews match installed components. */
+@theme {
+  --radius-control: 8px;
+  --radius-inset: 10px;
+  --radius-card: 14px;
+  --radius-stage: 16px;
 }
 
 html {
@@ -113,7 +124,7 @@ button:disabled {
   to { opacity: 0; transform: translate(-50%, -49%) scale(0.97); }
 }
 
-/* Theme switch eases colours for a moment instead of jumping brightness. */
+/* Preview light/dark switch eases colours for a moment instead of jumping brightness. */
 .theme-anim,
 .theme-anim * {
   transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;

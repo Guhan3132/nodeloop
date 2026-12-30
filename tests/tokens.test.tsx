@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import tokenData from "@/lib/tokens.json";
-import { contrast, parseColor, type Rgb } from "@/theme/derive";
+import { contrast, deriveTheme, parseColor, type Rgb } from "@/theme/derive";
+import { sampleThemes } from "@/theme/samples";
 
 type Mode = "light" | "dark";
 const value = (name: string, mode: Mode) => {
@@ -31,11 +32,41 @@ describe.each<Mode>(["light", "dark"])("default tokens meet the contrast rules t
     expect(ratio("ring", "background", mode)).toBeGreaterThanOrEqual(3);
   });
 
+  it("primary-text reads at 4.5:1 on the card, the background and a primary/10 tint", () => {
+    const text = value("primary-text", mode);
+    const card = value("card", mode);
+    expect(contrast(text, card), "on card").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(text, value("background", mode)), "on background").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(text, over(value("primary", mode), 0.1, card)), "on primary/10").toBeGreaterThanOrEqual(4.5);
+  });
+
   it("status colours read as text on the card and on their own tint", () => {
     const card = value("card", mode);
     for (const s of ["success", "warning", "danger"]) {
       expect(contrast(value(s, mode), card), `${s} on card`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(value(s, mode), over(value(s, mode), 0.1, card)), `${s} on ${s}/10`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+// Every brand the site offers, plus a few awkward ones: the derived primary-text must pass where the
+// default one does, in both modes, on our card and background and on shadcn's own dark card.
+describe("derived primary-text for custom brands", () => {
+  const brands = [...sampleThemes.map((s) => s.hex), "#facc15", "#00ff00", "#ffffff", "#000000", "#808080", "#ff00ff"];
+  const shadcnDarkCard = parseColor("oklch(0.205 0 0)")!;
+  it.each(brands)("%s", (hex) => {
+    const t = deriveTheme(hex)!;
+    for (const mode of ["light", "dark"] as Mode[]) {
+      const text = parseColor(t[mode]["primary-text"])!;
+      const card = value("card", mode);
+      const surfaces: [string, Rgb][] = [
+        ["card", card],
+        ["background", value("background", mode)],
+        ["primary/10", over(parseColor(t[mode].primary)!, 0.1, card)],
+      ];
+      if (mode === "dark") surfaces.push(["shadcn dark card", shadcnDarkCard]);
+      for (const [name, bg] of surfaces) expect(contrast(text, bg), `${hex} ${mode} on ${name}`).toBeGreaterThanOrEqual(4.5);
+      expect(t.report.primaryText[mode]).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
@@ -47,6 +78,12 @@ describe("token data", () => {
       expect(parseColor(t.light), `${t.name} light`).not.toBeNull();
       expect(parseColor(t.dark), `${t.name} dark`).not.toBeNull();
     }
+  });
+
+  it("primary-text is separate from primary, which stays the fill colour", () => {
+    const names = tokenData.tokens.map((x) => x.name);
+    expect(names).toContain("primary");
+    expect(names).toContain("primary-text");
   });
 
   it("danger follows shadcn's --destructive when a project has it", () => {

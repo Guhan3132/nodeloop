@@ -4,8 +4,8 @@ import { deriveTheme, themeCss } from "./derive";
 export * from "./derive";
 
 /**
- * Brand theming for Nodeloop. Give it one hex colour and it works out the three tokens a brand
- * touches (primary, primary-foreground, ring) for light and dark, and checks them for contrast:
+ * Brand theming for Nodeloop. Give it one hex colour and it works out the four tokens a brand
+ * touches (primary, primary-foreground, primary-text, ring) for light and dark, and checks them for contrast:
  *
  *   <NodeloopTheme brand="#7c3aed">...components...</NodeloopTheme>
  *
