@@ -25,7 +25,8 @@ export function UpcomingStage({ pattern }: { pattern: Pattern }) {
   const disabled = { "aria-disabled": true, "aria-describedby": REASON_ID, title: "Available at release" } as const;
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-muted/60 p-3 sm:p-4">
+    // overflow-hidden: the blurred miniature is wider than a phone screen and caused sideways scroll at 375px.
+    <div className="flex flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-muted/60 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-end gap-1.5">
         <span id={REASON_ID} hidden>
           Available at release

@@ -82,7 +82,7 @@ export function Rail() {
         id={listId}
         aria-label="Patterns"
         className={cn(
-          "max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border px-[18px] pb-6 lg:block lg:max-h-none lg:overflow-visible lg:border-t-0 lg:pb-10",
+          "max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border px-[18px] pb-24 lg:block lg:max-h-none lg:overflow-visible lg:border-t-0",
           open ? "block" : "hidden",
         )}
       >
