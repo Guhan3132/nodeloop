@@ -174,7 +174,7 @@ function Upcoming({ pattern }: { pattern: Pattern }) {
           <ul className="text-[13.5px]">
             {pattern.dos.slice(0, 3).map((d) => (
               <li key={d} className="flex gap-2 border-b border-border/60 py-[7px] last:border-0">
-                <span aria-hidden className="w-3.5 shrink-0 text-primary">
+                <span aria-hidden className="w-3.5 shrink-0 text-primary-text">
                   →
                 </span>
                 <span>{d}</span>

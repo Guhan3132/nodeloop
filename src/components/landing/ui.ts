@@ -15,7 +15,7 @@ export const outline = "border-border bg-background text-foreground hover:bg-for
 export const tag = "inline-flex items-center rounded-full px-[7px] py-px text-[11.5px] font-semibold leading-[1.5] whitespace-nowrap";
 export const tagAvailable = `${tag} bg-success/10 text-success`;
 /** Primary darkened a touch so the tag text clears 4.5:1 on its tint (Phase 2 adds a primary-text token for this). */
-export const tagUpcoming = `${tag} bg-primary/10 text-[color-mix(in_oklab,var(--primary)_82%,black)]`;
+export const tagUpcoming = `${tag} bg-primary/10 text-primary-text`;
 export const tagPlanned = `${tag} bg-muted text-muted-foreground`;
 
 export const eyebrow = "font-mono text-xs text-muted-foreground";

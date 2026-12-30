@@ -107,8 +107,8 @@ export default function Tokens() {
 
         <H2 id="brand">Use your brand colour</H2>
         <p className="mt-3 text-muted-foreground">
-          A brand colour changes three tokens: <code>primary</code>, <code>primary-foreground</code> and <code>ring</code>. Button text is picked for contrast
-          (or kept white, with the button darkened until it passes), the focus ring is darkened if your colour is too light to see on white, and in dark mode a
+          A brand colour changes four tokens: <code>primary</code>, <code>primary-foreground</code>, <code>primary-text</code> and <code>ring</code>. Button text is picked for contrast
+          (or kept white, with the button darkened until it passes), text and links in your colour get a shade that reaches 4.5:1, the focus ring is darkened if your colour is too light to see on white, and in dark mode a
           colour that would disappear is lightened. Status colours and neutrals are never changed. Pick one of three ways:
         </p>
 

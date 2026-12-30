@@ -190,6 +190,13 @@ const RISK: Record<Risk, { label: string; style: string }> = {
 /** Clicks this soon after a card (or revision) appears are ignored, so a stray Enter or tap never approves. */
 const ARM_MS = 600;
 
+/**
+ * Cards in the first render (server HTML and its hydration) show at once; only cards that appear later, such as
+ * one streamed into a chat, fade in. Server and client then render the same markup, with or without reduced motion,
+ * and a page never sits invisible waiting for JavaScript.
+ */
+let pageHydrated = false;
+
 const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const primary = cn(btn, "bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground");
 const secondary = cn(btn, "border border-border bg-background text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50");
@@ -260,6 +267,10 @@ export function ApprovalStep(props: Props) {
   const uid = useId();
   const titleId = `${uid}-title`;
   const reduce = useReducedMotion();
+  const [enter] = useState(() => pageHydrated);
+  useEffect(() => {
+    pageHydrated = true;
+  }, []);
   const key = `${r.id}#${r.revision}`;
 
   const [ack, setAck] = useState(false);
@@ -483,7 +494,7 @@ export function ApprovalStep(props: Props) {
 
   return (
     <motion.section
-      initial={reduce ? false : { opacity: 0, y: 6 }}
+      initial={!enter || reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", bounce: 0, duration: 0.3 }}
       ref={cardRef}

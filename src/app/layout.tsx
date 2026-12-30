@@ -5,6 +5,7 @@ import { Providers } from "@/components/Providers";
 import { BrandSwitcher } from "@/components/BrandSwitcher";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SiteChrome } from "@/components/SiteChrome";
 import { BRAND_SCRIPT, THEME_SCRIPT } from "@/lib/head-scripts";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
@@ -64,11 +65,15 @@ export default function RootLayout({
           Skip to content
         </a>
         <Providers>
-          <Header />
+          <SiteChrome>
+            <Header />
+          </SiteChrome>
           <div id="content" tabIndex={-1} className="outline-none">
             {children}
           </div>
-          <Footer />
+          <SiteChrome>
+            <Footer />
+          </SiteChrome>
         </Providers>
         <BrandSwitcher />
         <Analytics />

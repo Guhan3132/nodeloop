@@ -29,7 +29,7 @@ const section = "border-t border-dashed border-border px-5 py-12 sm:px-10 sm:py-
 
 const does = [
   { kicker: "Review", dot: "bg-danger", color: "text-danger", title: "See the evidence", body: "The exact action, the policy or source behind it, when it was checked, and what stays the same." },
-  { kicker: "Refine", dot: "bg-primary", color: "text-primary", title: "Narrow it, don't restart", body: "Change $300 to $200 in the card. The edit becomes a new revision you review before anything runs." },
+  { kicker: "Refine", dot: "bg-primary", color: "text-primary-text", title: "Narrow it, don't restart", body: "Change $300 to $200 in the card. The edit becomes a new revision you review before anything runs." },
   { kicker: "Verify", dot: "bg-success", color: "text-success", title: "Know what really ran", body: "Approved never reads as done. The receipt keeps your decision and the real outcome side by side." },
 ];
 
@@ -70,7 +70,7 @@ export default function Home() {
             <span aria-hidden className="hidden text-muted-foreground sm:inline">
               ·
             </span>
-            <span className="hidden text-primary sm:inline">
+            <span className="hidden text-primary-text sm:inline">
               Read the guidance <span aria-hidden>→</span>
             </span>
           </Link>

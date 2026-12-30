@@ -35,7 +35,7 @@
     "lint": "eslint",
     "registry:build": "node scripts/build-registry.mjs",
     "registry:release": "node scripts/release-registry.mjs",
-    "test": "node --test scripts/registry.test.mjs && vitest run",
+    "test": "vitest run && node --test scripts/registry.test.mjs",
     "prebuild": "node scripts/build-registry.mjs",
     "test:smoke": "node --test scripts/smoke.test.mjs",
     "test:e2e": "playwright test",

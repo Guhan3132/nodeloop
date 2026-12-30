@@ -57,10 +57,6 @@ for (const vp of VIEWPORTS) {
     });
 
     test("the whole page, site header included, has no sideways scroll", async ({ page }) => {
-      // Known, not part of ApprovalStep: at 320 CSS px the site header's "Get started" link ends at
-      // 377px (src/components/Header.tsx, the header row doesn't wrap or shrink). Expected to fail until
-      // the header is fixed; it then reports "unexpectedly passed" and this marker should go.
-      test.fail();
       await openFixture(page);
       const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
       expect(sw, `scrollWidth ${sw} > clientWidth ${cw}\n${(await widest(page)).join("\n")}`).toBeLessThanOrEqual(cw);
