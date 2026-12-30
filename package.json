@@ -38,6 +38,8 @@
     "test": "node --test scripts/registry.test.mjs && vitest run",
     "prebuild": "node scripts/build-registry.mjs",
     "test:smoke": "node --test scripts/smoke.test.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "new-pattern": "node scripts/new-pattern.mjs"
   },
   "dependencies": {
@@ -52,7 +54,9 @@
   },
   "devDependencies": {
     "@ai-sdk/react": "^4.0.166",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
