@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { AnnouncementGate, MobileMenu, NavAnchor, type NavLink } from "@/components/landing/HeaderParts";
-import { CHANGELOG_HREF, lead, STORYBOOK_HREF, upcomingPatterns } from "@/components/landing/content";
+import { CHANGELOG_HREF, lead, PATTERNS_HREF, upcomingPatterns } from "@/components/landing/content";
 import { btnSm, focusRing, outline } from "@/components/landing/ui";
 import { LATEST_RELEASE } from "@/registry";
 import { REPO_URL } from "@/lib/site";
 
 const links: NavLink[] = [
   // One name for the pattern pages: they open on the first released pattern.
-  { href: STORYBOOK_HREF, label: "Patterns" },
+  { href: PATTERNS_HREF, label: "Patterns" },
   { href: "/tokens", label: "Foundations" },
   { href: CHANGELOG_HREF, label: "Changelog", external: true },
 ];
