@@ -285,3 +285,18 @@ export const patterns: Pattern[] = [
 ];
 
 export const getPattern = (slug: string) => patterns.find((p) => p.slug === slug);
+
+/**
+ * What ships in the current release. Only these appear in the registry, the README and install commands.
+ * Every other pattern in `patterns` is built but upcoming: the Storybook shows it with the upcoming state.
+ */
+export const available: string[] = ["approval-step"];
+export const isAvailable = (slug: string) => available.includes(slug);
+
+/** On the roadmap but not built yet. Listed in the Storybook rail as "Planned". */
+export const planned: { title: string; category: Category }[] = [
+  { title: "Artifact canvas", category: "Respond" },
+  { title: "Source preview", category: "Trust" },
+  { title: "Diff review", category: "Act" },
+  { title: "Scheduled runs", category: "Control" },
+];
