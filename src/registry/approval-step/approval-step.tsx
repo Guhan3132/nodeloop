@@ -174,6 +174,10 @@ type Props = {
   onFeedback?: (text: string) => void;
   /** Focus the safe choice when the card appears. Off by default: streamed cards never steal focus. */
   autoFocus?: boolean;
+  /** Open with the editor showing, for docs and stories. Focus is not moved into it on mount. */
+  defaultEditing?: boolean;
+  /** Draft values the editor opens with when `defaultEditing` is set, such as { amount: "200.00" }. */
+  defaultDrafts?: Record<string, string>;
   className?: string;
 };
 
@@ -245,6 +249,8 @@ export function ApprovalStep(props: Props) {
     showReviewer = true,
     retention,
     autoFocus = false,
+    defaultEditing = false,
+    defaultDrafts,
     className,
   } = props;
 
@@ -259,8 +265,8 @@ export function ApprovalStep(props: Props) {
   const [ack, setAck] = useState(false);
   const [selected, setSelected] = useState<string[]>(() => (r.items ?? []).filter((i) => i.selected !== false).map((i) => i.id));
   const [scope, setScope] = useState(r.scopes?.[0]?.id);
-  const [editing, setEditing] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [editing, setEditing] = useState(defaultEditing);
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => (defaultEditing && defaultDrafts) || {});
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState("");
   const [feedbackSent, setFeedbackSent] = useState(false);
@@ -424,10 +430,13 @@ export function ApprovalStep(props: Props) {
 
   // Edit puts focus in the first field; Discard or Escape returns it to Edit (not after a new revision arrives).
   const editKey = useRef<string | null>(null);
+  // An editor that opens with the card (defaultEditing) leaves focus where it is.
+  const quietEdit = useRef(defaultEditing);
   useEffect(() => {
     if (editing) {
       editKey.current = key;
-      cardRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
+      if (quietEdit.current) quietEdit.current = false;
+      else cardRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
     } else if (editKey.current === key && focusInside.current) {
       editRef.current?.focus();
     }
