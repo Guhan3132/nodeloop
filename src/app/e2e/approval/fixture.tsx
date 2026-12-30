@@ -73,7 +73,9 @@ const rev2: ApprovalRequest = {
     { name: "amount", label: "Amount", value: "$200.00 USD", before: "$300.00 USD", editable: { draft: "200.00", inputMode: "decimal", check: amountCheck } },
     { name: "to", label: "Refund to", value: "Visa •••• 4417 (original payment)" },
   ],
-  evidence: [{ tone: "ok", title: "Within your limit", text: "Refund policy v4, §2.1 allows up to $200.", source: "Refund policy v4", checkedAt: "today, 10:44" }],
+  evidence: [
+    { tone: "ok", title: "Within your limit", text: "Refund policy v4, §2.1 allows up to $200.", source: "Refund policy v4", checkedAt: "today, 10:44", onOpen: noop, openLabel: "Open policy" },
+  ],
   previous: { revision: 1, summary: "Refund $300.00", status: "replaced" },
 };
 
@@ -128,7 +130,7 @@ const decidedBy = { name: "Priya Shah", at: "10:45" };
 
 const STATES: State[] = [
   { id: "blocked", name: "Blocked by policy", request: blocked, decision: "pending", extra: { onRevise: noop } },
-  { id: "rev2", name: "Revision 2 with before and after", request: rev2, decision: "pending", extra: { onRevise: noop } },
+  { id: "rev2", name: "Revision 2 with before and after", request: rev2, decision: "pending", extra: { onRevise: noop, onDefer: noop } },
   { id: "uncertain", name: "Impact not confirmed", request: uncertain, decision: "pending", extra: { onClarify: noop } },
   {
     id: "clarifying",

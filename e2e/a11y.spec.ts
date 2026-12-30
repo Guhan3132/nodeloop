@@ -66,12 +66,12 @@ function noteIncomplete(results: AxeResults, theme: string) {
 
 /*
  * Blue text (text-primary, the --primary fill colour #2563eb used as text) is a known gap that Phase 2 fixes
- * with a primary-text token. Measured here on the info chips ("Rev 2", "Running", "Checking with the agent"),
- * which sit on the primary/10 tint: 4.48:1 in light (#2563eb on #e9effd) and 3.19:1 in dark (#2563eb on
- * #181f2c), both under 4.5:1. (Blue text straight on the dark card is about 3.47:1.) Those nodes, and only those, are split out into the "blue text" tests marked test.fail() below.
+ * with a primary-text token. Measured: info chips ("Rev 2", "Running", "Checking with the agent") on the
+ * primary/10 tint are 4.48:1 in light (#2563eb on #e9effd) and 3.19:1 in dark (#181f2c); in dark, the
+ * "Decide later" link on the card is 3.46:1 (#171717) and "Open policy" on the evidence tint 3.16:1 (#1b211f). Those nodes, and only those, are split out into the "blue text" tests marked test.fail() below.
  * Everything else, including any other contrast failure, must pass.
- * When Phase 2 lands, blue text no longer uses --primary, so the strict tests cover it and the marked
- * tests report "unexpectedly passed": delete the two marked tests then.
+ * When Phase 2 lands, blue text no longer uses --primary and the marked tests report "unexpectedly passed".
+ * Then delete the two marked tests AND the isBlue filter in the strict test, so no later blue text is hidden.
  */
 const isBlue = (blue: string) => (n: { any: { data?: unknown }[] }) => (((n.any[0]?.data as { fgColor?: string })?.fgColor ?? "").toLowerCase() === blue);
 
