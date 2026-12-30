@@ -1,25 +1,23 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { AnnouncementGate, MobileMenu, NavAnchor, type NavLink } from "@/components/landing/HeaderParts";
-import { ALL_PATTERNS_HREF, CHANGELOG_HREF, lead, STORYBOOK_HREF, upcomingPatterns } from "@/components/landing/content";
-import { btnSm, dark, focusRing, outline } from "@/components/landing/ui";
+import { CHANGELOG_HREF, lead, STORYBOOK_HREF, upcomingPatterns } from "@/components/landing/content";
+import { btnSm, focusRing, outline } from "@/components/landing/ui";
 import { LATEST_RELEASE } from "@/registry";
 import { REPO_URL } from "@/lib/site";
 
 const links: NavLink[] = [
-  { href: STORYBOOK_HREF, label: "Storybook" },
-  { href: ALL_PATTERNS_HREF, label: "All patterns" },
+  // One name for the pattern pages: they open on the first released pattern.
+  { href: STORYBOOK_HREF, label: "Patterns" },
   { href: "/tokens", label: "Foundations" },
   { href: CHANGELOG_HREF, label: "Changelog", external: true },
 ];
 
-const actions: NavLink[] = [
-  { href: REPO_URL, label: "GitHub", external: true },
-  { href: STORYBOOK_HREF, label: "Open Storybook →" },
-];
+const actions: NavLink[] = [{ href: REPO_URL, label: "GitHub", external: true }];
 
 /**
- * Site header: logo, four links, GitHub and Open Storybook. The site is light only, so there is no theme switch.
+ * Site header: logo, three links (Patterns, Foundations, Changelog) and GitHub. There is no second button to the
+ * pattern pages: it only repeated the Patterns link. The site is light only, so there is no theme switch.
  * On the home page a dark announcement bar sits above it (it scrolls away; the header stays).
  */
 export function Header() {
@@ -54,14 +52,11 @@ export function Header() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden items-center gap-2 sm:flex">
+            <span className="hidden sm:block">
               <a href={REPO_URL} className={`${btnSm} ${outline}`}>
                 GitHub
               </a>
-              <Link href={STORYBOOK_HREF} className={`${btnSm} ${dark}`}>
-                Open Storybook <span aria-hidden>→</span>
-              </Link>
-            </div>
+            </span>
             <MobileMenu links={links} actions={actions} />
           </div>
         </div>

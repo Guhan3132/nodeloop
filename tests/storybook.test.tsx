@@ -16,7 +16,7 @@ const root = process.cwd();
 /** The file the registry ships, read the same way the page reads it. */
 const shipped = readFileSync(join(root, "src/registry/approval-step/approval-step.tsx"), "utf8").replaceAll("\r\n", "\n").replaceAll('"@/lib/cn"', '"@/lib/utils"');
 
-describe("Storybook rail", () => {
+describe("Patterns rail", () => {
   it("groups patterns into Available now, Upcoming and Planned from the registry", () => {
     path = "/components/approval-step";
     render(<Rail />);

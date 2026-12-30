@@ -165,37 +165,78 @@ button:disabled {
   }
 }
 
-/* Syntax highlighting for code blocks (sugar-high reads these variables). Dark values are below. */
+/* Code blocks: always dark, close to VS Code Dark+, on a light site. sugar-high reads the --sh-* variables.
+   Every text colour is at least 4.5:1 on #1e1e1e (and on the #252526 bar), checked in tests/code-colors.test.tsx. */
+.code-dark {
+  --code-bg: #1e1e1e;
+  --code-bar: #252526;
+  --code-border: #333333;
+  --code-text: #d4d4d4;
+  --code-muted: #a6a6a6;
+  --sh-keyword: #569cd6;
+  --sh-string: #ce9178;
+  --sh-entity: #dcdcaa;
+  --sh-class: #4ec9b0;
+  --sh-property: #9cdcfe;
+  --sh-identifier: #9cdcfe;
+  --sh-jsxliterals: #d4d4d4;
+  --sh-sign: #b4b4b4;
+  --sh-comment: #6a9955;
+  background: var(--code-bg);
+  border-color: var(--code-border);
+  color: var(--code-text);
+  color-scheme: dark;
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+}
+.code-dark-bar {
+  background: var(--code-bar);
+  border-color: var(--code-border);
+  color: var(--code-muted);
+}
+.code-dark-tag {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--code-text);
+}
+.code-dark-button {
+  color: var(--code-text);
+  outline-color: var(--code-text);
+}
+.code-dark-button:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+.code-dark ::selection {
+  background: #264f78;
+}
+
+/* Thin, quiet scrollbars everywhere (Windows draws thick grey ones by default). Never hidden.
+   scrollbar-width and scrollbar-color cover Firefox and Chromium 121+; the -webkit- rules are the fallback
+   for browsers that ignore them (older Chromium, Safari). Dark code blocks get a lighter thumb above. */
 :root {
-  --sh-class: #2d5e9d;
-  --sh-identifier: #354150;
-  --sh-sign: #8996a3;
-  --sh-property: #0550ae;
-  --sh-entity: #249a97;
-  --sh-jsxliterals: #6266d1;
-  --sh-string: #0a7d6e;
-  --sh-keyword: #d6336c;
-  --sh-comment: #8b8b94;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 24%, transparent) transparent;
 }
-.dark {
-  --sh-class: #7dd3fc;
-  --sh-identifier: #e4e4e7;
-  --sh-sign: #a1a1aa;
-  --sh-property: #93c5fd;
-  --sh-entity: #5eead4;
-  --sh-jsxliterals: #c4b5fd;
-  --sh-string: #86efac;
-  --sh-keyword: #f9a8d4;
-  --sh-comment: #a1a1aa;
+* {
+  scrollbar-width: thin;
 }
-.light {
-  --sh-class: #2d5e9d;
-  --sh-identifier: #354150;
-  --sh-sign: #8996a3;
-  --sh-property: #0550ae;
-  --sh-entity: #249a97;
-  --sh-jsxliterals: #6266d1;
-  --sh-string: #0a7d6e;
-  --sh-keyword: #d6336c;
-  --sh-comment: #8b8b94;
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: color-mix(in oklab, var(--foreground) 24%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--foreground) 40%, transparent) padding-box;
+}
+.code-dark ::-webkit-scrollbar-thumb,
+.code-dark::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.28) padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }

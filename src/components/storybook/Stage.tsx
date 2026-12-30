@@ -65,7 +65,7 @@ export function CopyButton({ text, label = "Copy", what, className }: { text: st
 export type StageTab = { id: string; label: string };
 
 /**
- * The Storybook preview stage: a light grey surface with the component in the middle, the tools at the
+ * The Patterns preview stage: a light grey surface with the component in the middle, the tools at the
  * top right and the state tabs as a pill row at the bottom.
  * - The moon switches only the component, through a scoped `dark` class on its wrapper.
  * - Phone narrows a real container to 375px, so the component reflows as it would on a phone.

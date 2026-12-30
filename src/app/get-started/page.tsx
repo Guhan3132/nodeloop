@@ -149,7 +149,7 @@ export default function GetStarted() {
           <p className="mt-4 text-sm text-muted-foreground">
             The other patterns are built and in review. You can look at each one in the{" "}
             <Link href="/components" className="text-foreground underline">
-              component pages
+              Patterns pages
             </Link>
             ; their code and install open when they are released.
           </p>

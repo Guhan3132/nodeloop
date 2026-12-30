@@ -1,4 +1,4 @@
-/** Shared class names for the Storybook tools. Kept out of the client modules so server components can use them. */
+/** Shared class names for the Patterns page tools. Kept out of the client modules so server components can use them. */
 /** Size, shape and focus ring only. `cn` here does not merge conflicting classes, so colours and padding are added once, never overridden. */
 const toolShape =
   "inline-flex h-7 items-center gap-1.5 rounded-lg border text-xs font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
