@@ -63,10 +63,10 @@ export const patterns: Pattern[] = [
   },
   {
     slug: "approval-step",
-    updated: "1.0.0",
     title: "Approval step",
     category: "Control",
     summary: "A decision card for consequential agent actions: the exact action, the evidence and the impact, a way to narrow or correct it, and a receipt that keeps consent apart from what actually ran.",
+    updated: "1.0.0",
     why: "When an agent can move money, send mail or change access, a bare Approve button is not consent: the reviewer has to see what will happen, why it is asked now and what the evidence says. People also often want to change a request rather than refuse it, so the card lets them narrow or correct it and then review the new revision. Every decision is tied to one request and revision, so a changed price or recipient asks again instead of reusing the old click. Afterwards the card shows two things separately: what the person approved, and what actually happened, including failures.",
     dos: [
       "Name the action on the button: Refund $200, not Approve",
