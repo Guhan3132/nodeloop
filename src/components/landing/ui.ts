@@ -10,7 +10,6 @@ export const btnLg = `${btn} h-11 w-full px-4 text-[15px] sm:h-10 sm:w-auto sm:t
 export const btnSm = `${btn} h-8 px-3 text-[13px] pointer-coarse:h-11`;
 
 export const dark = "border-foreground bg-foreground text-background hover:bg-foreground/85";
-export const primary = "border-primary bg-primary text-primary-foreground hover:bg-primary/90";
 export const outline = "border-border bg-background text-foreground hover:bg-foreground/5";
 
 export const tag = "inline-flex items-center rounded-full px-[7px] py-px text-[11.5px] font-semibold leading-[1.5] whitespace-nowrap";

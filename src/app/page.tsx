@@ -4,9 +4,10 @@ import { Logo } from "@/components/Logo";
 import { BuiltIn } from "@/components/landing/BuiltIn";
 import { CopyInstall } from "@/components/landing/CopyInstall";
 import { HeroLoop } from "@/components/landing/HeroLoop";
+import { SkyCta } from "@/components/landing/SkyCta";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { ALL_PATTERNS_HREF, INSTALL_COMMAND, lead, PATTERNS_HREF, plannedPatterns, upcomingPatterns } from "@/components/landing/content";
-import { btnLg, btnSm, dark, eyebrow, focusRing, h2, outline, primary, tagAvailable, tagNew, tagPlanned, tagUpcoming } from "@/components/landing/ui";
+import { btnLg, btnSm, dark, eyebrow, focusRing, h2, outline, tagAvailable, tagNew, tagPlanned, tagUpcoming } from "@/components/landing/ui";
 import { LATEST_RELEASE } from "@/registry";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 
@@ -33,12 +34,6 @@ const does = [
   { kicker: "Review", dot: "bg-danger", color: "text-danger", title: "See the evidence", body: "The exact action, the policy or source behind it, when it was checked, and what stays the same." },
   { kicker: "Refine", dot: "bg-primary", color: "text-primary-text", title: "Narrow it, don't restart", body: "Change $300 to $200 in the card. The edit becomes a new revision you review before anything runs." },
   { kicker: "Verify", dot: "bg-success", color: "text-success", title: "Know what really ran", body: "Approved never reads as done. The receipt keeps your decision and the real outcome side by side." },
-];
-
-const steps = [
-  { n: "01", title: "Review", body: "See the evidence before you say yes.", color: "text-danger" },
-  { n: "02", title: "Refine", body: "Narrow it into a new revision.", color: "text-primary-text" },
-  { n: "03", title: "Verify", body: "Get a receipt of what really ran.", color: "text-success" },
 ];
 
 /** Upcoming patterns shown by name in the phone list and the grid; the rest are counted. */
@@ -264,46 +259,7 @@ export default function Home() {
         </section>
       </div>
 
-      {/* CTA: full width, white with a dot grid and a soft brand glow, so it does not read as another bento tile. */}
-      <section
-        aria-labelledby="cta-title"
-        className="border-t border-border/60 bg-background bg-[radial-gradient(60%_90%_at_85%_110%,rgba(37,99,235,.22)_0%,rgba(37,99,235,.08)_45%,rgba(37,99,235,0)_75%),radial-gradient(40%_60%_at_100%_0%,rgba(99,102,241,.10)_0%,rgba(99,102,241,0)_70%),radial-gradient(rgba(17,17,19,.07)_1px,transparent_1.2px)] bg-[size:auto,auto,18px_18px]"
-      >
-        <div className="mx-auto grid max-w-[1120px] items-center gap-10 px-5 py-14 sm:px-10 sm:py-[72px] lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:px-14">
-          <div>
-            <h2 data-reveal id="cta-title" className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">
-              Start with {lead.label}.
-            </h2>
-            <p data-reveal className="mt-3.5 max-w-[440px] text-base leading-[1.55] text-muted-foreground">
-              Try every state in Patterns, then copy the card into your app.
-            </p>
-            <div data-reveal className="mt-6 grid gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
-              <Link href={PATTERNS_HREF} className={`${btnLg} ${primary}`}>
-                Browse patterns
-              </Link>
-              <Link href={`${PATTERNS_HREF}#sb-guidance`} className={`${btnLg} ${outline}`}>
-                Read the guidance
-              </Link>
-            </div>
-          </div>
-          <div data-reveal className="relative rounded-[18px] border border-border/70 bg-background p-3.5 shadow-[0_1px_2px_rgba(16,16,20,.04),0_24px_48px_-24px_rgba(16,16,20,.22)]">
-            <span aria-hidden className="absolute bottom-11 left-[41px] top-11 w-px bg-border/80" />
-            <ol>
-              {steps.map((st) => (
-                <li key={st.n} className="cta-step relative flex items-start gap-3.5 rounded-xl p-3">
-                  <span aria-hidden className={`cta-dot relative grid size-[30px] shrink-0 place-items-center rounded-full border border-current bg-background font-mono text-[11px] font-semibold ${st.color}`}>
-                    {st.n}
-                  </span>
-                  <div>
-                    <h3 className="text-[15px] font-semibold tracking-[-0.01em]">{st.title}</h3>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">{st.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
+      <SkyCta />
       <ScrollReveal />
     </main>
   );

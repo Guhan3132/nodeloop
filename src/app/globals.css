@@ -331,12 +331,16 @@ button:disabled {
 @keyframes bn-l4 { 0%, 52% { opacity: 0; transform: translateY(4px); } 56%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes bn-badge { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
 
-/* Landing CTA (page.tsx): the Review, Refine, Verify steps light up in turn. */
+/* Landing CTA sky (SkyCta.tsx): clouds drift slowly and petals fall. */
 @media (prefers-reduced-motion: no-preference) {
-  .cta-step { animation: cta-step 7.5s ease-in-out infinite; }
-  .cta-dot { animation: cta-dot 7.5s ease-in-out infinite; }
-  .cta-step:nth-of-type(2), .cta-step:nth-of-type(2) .cta-dot { animation-delay: 2.5s; }
-  .cta-step:nth-of-type(3), .cta-step:nth-of-type(3) .cta-dot { animation-delay: 5s; }
+  .sky-drift-a { animation: sky-drift-a 18s ease-in-out infinite alternate; }
+  .sky-drift-b { animation: sky-drift-b 22s ease-in-out infinite alternate; }
+  .sky-petal { animation: sky-petal 9s linear infinite; }
 }
-@keyframes cta-step { 0%, 30% { background: #f5f6f8; } 36%, 100% { background: rgba(245, 246, 248, 0); } }
-@keyframes cta-dot { 0%, 30% { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.08); } 36%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
+@keyframes sky-drift-a { to { transform: translateX(-36px); } }
+@keyframes sky-drift-b { to { transform: translateX(28px); } }
+@keyframes sky-petal {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 0.95; }
+  100% { transform: translate(-260px, 140px) rotate(320deg); opacity: 0; }
+}
