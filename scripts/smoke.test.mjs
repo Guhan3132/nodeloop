@@ -2,7 +2,7 @@
 // Run `npm run build` first, then `npm run test:smoke`.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 
@@ -10,6 +10,9 @@ const PORT = 3199;
 const base = `http://localhost:${PORT}`;
 const root = process.cwd();
 const slugs = readdirSync(join(root, "src/registry"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+// What this release ships, read from `available` in src/registry/index.ts. The other patterns are upcoming:
+// their pages load, but they are not in the registry or the sitemap.
+const available = JSON.parse(readFileSync(join(root, "src/registry/index.ts"), "utf8").match(/export const available: string\[\] = (\[[^\]]*\])/)[1]);
 let server;
 
 async function waitForServer() {
@@ -40,8 +43,12 @@ test("the main pages load with the site name in the title", async () => {
   }
 });
 
-test("every pattern page loads, names itself and has its own social image", async () => {
-  for (const slug of slugs) {
+test("every upcoming pattern page loads", async () => {
+  for (const slug of slugs.filter((s) => !available.includes(s))) assert.equal((await get(`/components/${slug}`)).status, 200, slug);
+});
+
+test("every released pattern page loads, names itself and has its own social image", async () => {
+  for (const slug of available) {
     const res = await get(`/components/${slug}`);
     assert.equal(res.status, 200, slug);
     const html = await res.text();
@@ -65,7 +72,7 @@ test("security headers are sent", async () => {
 test("the registry is served with CORS and every item installs from its URL", async () => {
   const index = await (await get("/r/registry.json")).json();
   const patterns = index.items.filter((i) => !i.name.startsWith("theme-"));
-  assert.equal(patterns.length, slugs.length);
+  assert.deepEqual(patterns.map((i) => i.name).sort(), [...available].sort());
   assert.ok(index.items.some((i) => i.name === "theme-brand"), "theme-brand listed");
   for (const item of patterns) {
     const res = await get(`/r/${item.name}.json`);
@@ -78,7 +85,7 @@ test("the registry is served with CORS and every item installs from its URL", as
 
 test("search and sharing files exist and list every pattern", async () => {
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const slug of slugs) assert.ok(sitemap.includes(`/components/${slug}<`), `${slug} in sitemap`);
+  for (const slug of available) assert.ok(sitemap.includes(`/components/${slug}<`), `${slug} in sitemap`);
   assert.match(await (await get("/robots.txt")).text(), /Sitemap:/);
   assert.match(await (await get("/.well-known/security.txt")).text(), /Contact:/);
   assert.equal((await get("/opengraph-image")).headers.get("content-type"), "image/png");

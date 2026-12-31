@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { BrandSwitcher } from "@/components/BrandSwitcher";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SiteChrome } from "@/components/SiteChrome";
 import { BRAND_SCRIPT, THEME_SCRIPT } from "@/lib/head-scripts";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
-// IBM Plex is not a variable font, so each weight is listed. Italic is used for the accent word in headings.
+// The site's one webfont. IBM Plex is not a variable font, so each weight is listed.
+// Italic is used for the accent word in headings. Code uses the system monospace (see globals.css).
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 const description = "Live, copyable UX patterns for AI agents: streaming, trust, approval, planning, chat and input. React, Tailwind, shadcn-ready.";
@@ -52,9 +48,9 @@ export default function RootLayout({
 }>) {
   return (
     // The font variables go on <html>: Tailwind reads --font-sans at :root, so they must be defined there.
-    <html lang="en" suppressHydrationWarning className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={plexSans.variable}>
       <head>
-        {/* Light or dark, before the first paint, so there is no flash of the wrong theme. */}
+        {/* Moves old saved settings to their current keys. The site itself is always light. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* Applies a saved brand colour before the first paint, so there is no flash of the default. */}
         <script dangerouslySetInnerHTML={{ __html: BRAND_SCRIPT }} />
@@ -69,11 +65,15 @@ export default function RootLayout({
           Skip to content
         </a>
         <Providers>
-          <Header />
+          <SiteChrome>
+            <Header />
+          </SiteChrome>
           <div id="content" tabIndex={-1} className="outline-none">
             {children}
           </div>
-          <Footer />
+          <SiteChrome>
+            <Footer />
+          </SiteChrome>
         </Providers>
         <BrandSwitcher />
         <Analytics />

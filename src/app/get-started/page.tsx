@@ -1,16 +1,14 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CodeBlock } from "@/components/CodeBlock";
 import { SITE_URL } from "@/lib/site";
 import tokenData from "@/lib/tokens.json";
-import { LATEST_RELEASE, patterns } from "@/registry";
+import { LATEST_RELEASE, isAvailable, patterns } from "@/registry";
 import { themeInlineCss, tokenCss } from "@/theme/token-css";
 
 export const metadata: Metadata = {
   title: "Get started",
-  description: "Add a Nodeloop pattern to your React project with the shadcn CLI in a few minutes.",
+  description: "Add the Nodeloop Approval component to your React project with the shadcn CLI in a few minutes.",
   alternates: { canonical: "/get-started" },
 };
 
@@ -40,19 +38,14 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-// The real-model example lives in examples/ai-sdk and is type-checked in CI against the installed AI SDK.
-const example = (file: string) =>
-  readFileSync(join(process.cwd(), "examples/ai-sdk", file), "utf8")
-    .replaceAll("\r\n", "\n")
-    .replace(/@\/registry\/[\w-]+\/([\w-]+)/g, "@/components/ui/$1");
-
 export default function GetStarted() {
   return (
     <main className="pb-24 pt-10">
       <div className="mx-auto max-w-3xl px-5">
         <h1 className="text-4xl font-semibold sm:text-5xl">Get started</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          Each pattern is one file that you own. Install it with the shadcn CLI, or copy the code. No package to keep up to date.
+          Each pattern is one file that you own. Install it with the shadcn CLI, or copy the code. No package to keep up to date. In this
+          release that is Approval; the other patterns are upcoming.
         </p>
 
         <Step n={1} title="Check you have the basics">
@@ -70,16 +63,16 @@ export default function GetStarted() {
         <Step n={2} title="Install a pattern">
           <CodeBlock code={`npx shadcn@latest add "${origin}/r/approval-step.json"`} file="terminal" />
           <p>
-            Swap <code className="text-foreground">approval-step</code> for any pattern name. The CLI adds the file to your{" "}
-            <code className="text-foreground">components/ui</code> folder and installs <code className="text-foreground">lucide-react</code> and{" "}
-            <code className="text-foreground">motion</code> if the pattern needs them.
+            The CLI adds the file to your <code className="text-foreground">components/ui</code> folder and installs{" "}
+            <code className="text-foreground">lucide-react</code> and <code className="text-foreground">motion</code>. Upcoming patterns install the same way once
+            they are released.
           </p>
           <p>
             Want a shorter command? Add Nodeloop once to the <code className="text-foreground">registries</code> block of your{" "}
             <code className="text-foreground">components.json</code>:
           </p>
           <CodeBlock code={`"registries": {\n  "@nodeloop": "${origin}/r/{name}.json"\n}`} file="components.json" />
-          <p>Then install any pattern or theme by name:</p>
+          <p>Then install it, or a theme, by name:</p>
           <CodeBlock code={`npx shadcn@latest add @nodeloop/approval-step`} file="terminal" />
         </Step>
 
@@ -99,12 +92,15 @@ export default function GetStarted() {
 
         <Step n={4} title="Use it">
           <p>
-            Every pattern page has a usage snippet and a props table. The component takes plain props and callbacks, so you connect it to your
-            own agent, whether that is a stream from an API or a mock.
+            The{" "}
+            <Link href="/components/approval-step" className="text-foreground underline">
+              Approval page
+            </Link>{" "}
+            has a usage snippet, a props table and every state of the card. The component takes plain props and callbacks, so you connect it
+            to your own agent, whether that is a stream from an API or a mock.
           </p>
           <p>
-            Prefer an AI to wire it up? Use <strong className="text-foreground">Copy prompt</strong> on a pattern page for Claude Code, Cursor,
-            Codex, Lovable, Bolt.new, v0 or Replit.
+            Prefer to paste it by hand? <strong className="text-foreground">Copy</strong> on the preview copies the same file the CLI installs.
           </p>
         </Step>
 
@@ -135,28 +131,10 @@ export default function GetStarted() {
           <CodeBlock code={cn} file="lib/utils.ts" />
         </Step>
 
-        <section id="real-model" className="mt-14 scroll-mt-20">
-          <h2 className="text-xl font-semibold tracking-tight">Connect a real model</h2>
-          <p className="mt-3 text-muted-foreground">
-            The demos on this site are scripted. With the{" "}
-            <a className="text-foreground underline" href="https://ai-sdk.dev" target="_blank" rel="noreferrer">
-              Vercel AI SDK
-            </a>
-            , the same components show a real agent: the text streams into <code>StreamingResponse</code>, tool calls fill the{" "}
-            <code>ToolTimeline</code>, and a tool marked <code>needsApproval</code> pauses on an <code>ApprovalStep</code> until the person answers. This
-            example is type-checked against AI SDK 7 in CI.
-          </p>
-          <div className="mt-4 space-y-4">
-            <CodeBlock code={"npm i ai @ai-sdk/react zod"} file="terminal" />
-            <CodeBlock code={example("route.ts")} file="app/api/chat/route.ts" />
-            <CodeBlock code={example("agent-chat.tsx")} file="components/agent-chat.tsx" />
-          </div>
-        </section>
-
         <section className="mt-14">
-          <h2 className="text-xl font-semibold tracking-tight">Patterns</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Available now</h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {patterns.map((p) => (
+            {patterns.filter((p) => isAvailable(p.slug)).map((p) => (
               <li key={p.slug}>
                 <Link
                   href={`/components/${p.slug}`}
@@ -168,6 +146,13 @@ export default function GetStarted() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm text-muted-foreground">
+            The other patterns are built and in review. You can look at each one in the{" "}
+            <Link href="/components" className="text-foreground underline">
+              Patterns pages
+            </Link>
+            ; their code and install open when they are released.
+          </p>
         </section>
       </div>
     </main>

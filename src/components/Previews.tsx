@@ -138,8 +138,10 @@ const sizes: Record<string, { w: number; s: number }> = {
 };
 
 
-export function Preview({ slug }: { slug: string }) {
-  const { w, s } = sizes[slug] ?? { w: 340, s: 0.82 };
+/** `zoom` scales the miniature up for larger surfaces, such as the Storybook stage of an upcoming pattern. */
+export function Preview({ slug, zoom = 1 }: { slug: string; zoom?: number }) {
+  const { w, s: base } = sizes[slug] ?? { w: 340, s: 0.82 };
+  const s = base * zoom;
   // Centred by position, not by the grid, so a wide miniature never stretches its card.
   return (
     <div aria-hidden inert className="pointer-events-none relative size-full select-none">

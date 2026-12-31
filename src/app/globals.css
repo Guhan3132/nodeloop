@@ -6,9 +6,20 @@
 /* A .light element inside a .dark one switches back, so a single preview can be forced light. */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
+/* One webfont for the whole site: IBM Plex Sans. Code uses the system monospace, so nothing else loads. */
+/* Components read --font-sans and --font-mono, so once installed they take the host app's fonts. */
 @theme inline {
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Board 16 radii, as rounded-control, rounded-inset, rounded-card and rounded-stage. Site only: the
+   default rounded-lg and rounded-xl stay as they are, so previews match installed components. */
+@theme {
+  --radius-control: 8px;
+  --radius-inset: 10px;
+  --radius-card: 14px;
+  --radius-stage: 16px;
 }
 
 html {
@@ -113,7 +124,7 @@ button:disabled {
   to { opacity: 0; transform: translate(-50%, -49%) scale(0.97); }
 }
 
-/* Theme switch eases colours for a moment instead of jumping brightness. */
+/* Preview light/dark switch eases colours for a moment instead of jumping brightness. */
 .theme-anim,
 .theme-anim * {
   transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
@@ -154,37 +165,110 @@ button:disabled {
   }
 }
 
-/* Syntax highlighting for code blocks (sugar-high reads these variables). Dark values are below. */
-:root {
-  --sh-class: #2d5e9d;
-  --sh-identifier: #354150;
-  --sh-sign: #8996a3;
-  --sh-property: #0550ae;
-  --sh-entity: #249a97;
-  --sh-jsxliterals: #6266d1;
-  --sh-string: #0a7d6e;
-  --sh-keyword: #d6336c;
-  --sh-comment: #8b8b94;
+/* Code blocks: always dark, close to VS Code Dark+, on a light site. sugar-high reads the --sh-* variables.
+   Every text colour is at least 4.5:1 on #1e1e1e (and on the #252526 bar), checked in tests/code-colors.test.tsx. */
+.code-dark {
+  --code-bg: #1e1e1e;
+  --code-bar: #252526;
+  --code-border: #333333;
+  --code-text: #d4d4d4;
+  --code-muted: #a6a6a6;
+  --sh-keyword: #569cd6;
+  --sh-string: #ce9178;
+  --sh-entity: #dcdcaa;
+  --sh-class: #4ec9b0;
+  --sh-property: #9cdcfe;
+  --sh-identifier: #9cdcfe;
+  --sh-jsxliterals: #d4d4d4;
+  --sh-sign: #b4b4b4;
+  --sh-comment: #6a9955;
+  background: var(--code-bg);
+  border-color: var(--code-border);
+  color: var(--code-text);
+  color-scheme: dark;
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
 }
-.dark {
-  --sh-class: #7dd3fc;
-  --sh-identifier: #e4e4e7;
-  --sh-sign: #a1a1aa;
-  --sh-property: #93c5fd;
-  --sh-entity: #5eead4;
-  --sh-jsxliterals: #c4b5fd;
-  --sh-string: #86efac;
-  --sh-keyword: #f9a8d4;
-  --sh-comment: #a1a1aa;
+.code-dark-bar {
+  background: var(--code-bar);
+  border-color: var(--code-border);
+  color: var(--code-muted);
 }
-.light {
-  --sh-class: #2d5e9d;
-  --sh-identifier: #354150;
-  --sh-sign: #8996a3;
-  --sh-property: #0550ae;
-  --sh-entity: #249a97;
-  --sh-jsxliterals: #6266d1;
-  --sh-string: #0a7d6e;
-  --sh-keyword: #d6336c;
-  --sh-comment: #8b8b94;
+.code-dark-tag {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--code-text);
+}
+.code-dark-button {
+  color: var(--code-text);
+  outline-color: var(--code-text);
+}
+.code-dark-button:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+.code-dark ::selection {
+  background: #264f78;
+}
+
+/* Thin, quiet scrollbars everywhere (Windows draws thick grey ones by default). Never hidden.
+   In @layer base so utilities such as [scrollbar-width:none] on tab strips still win.
+   scrollbar-width and scrollbar-color cover Firefox and Chromium 121+; the -webkit- rules are the fallback
+   for browsers that ignore them (older Chromium, Safari). Dark code blocks get a lighter thumb above. */
+@layer base {
+  /* Re-declared on .dark and .light so the thumb follows the theme inside a forced-theme preview. */
+  :root,
+  .dark,
+  .light {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 24%, transparent) transparent;
+  }
+  * {
+    scrollbar-width: thin;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: color-mix(in oklab, var(--foreground) 24%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--foreground) 40%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* Lighter thumb on dark code blocks (unlayered on purpose, like the rest of .code-dark). */
+.code-dark ::-webkit-scrollbar-thumb,
+.code-dark::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.28) padding-box;
+}
+
+
+/* The header mark draws itself once on load: the loop turns in and strokes on, then the agent node pops. */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-ring {
+    stroke-dasharray: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-ring 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .logo-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-node 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.75s both;
+  }
+}
+@keyframes logo-ring {
+  from { stroke-dashoffset: 1; transform: rotate(-120deg); }
+  to { stroke-dashoffset: 0; transform: none; }
+}
+@keyframes logo-node {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: none; }
 }

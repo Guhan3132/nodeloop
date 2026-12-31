@@ -16,6 +16,8 @@ export type ApprovalField = {
   /** A short warning next to the value, such as "New external address". */
   flag?: string;
   /** Allow the reviewer to change it. `draft` is the editable text; it defaults to `value` when that is a string. */
+  /** The value is already masked by the host (for example "Visa •••• 4417"). Shown with a "masked" note. Display only, not access control. */
+  sensitive?: boolean;
   editable?: { draft?: string; multiline?: boolean; inputMode?: "text" | "decimal" | "email"; check?: (draft: string) => FieldCheck | undefined };
 };
 export type FieldCheck = { tone: "ok" | "block"; text: string };
@@ -79,7 +81,23 @@ export type ApprovalRequest = {
   /** Permission request: the first scope is the default, and should be one-time. */
   scopes?: PermissionScope[];
   /** The revision this one replaced, shown closed at the bottom. */
-  previous?: { revision: number; summary: string; status: "replaced" | "expired" };
+  previous?: {
+    revision: number;
+    summary: string;
+    /** invalidated: it was approved, but something material changed before it ran, so the approval wasn't used. */
+    status: "replaced" | "expired" | "invalidated";
+    reason?: string;
+    recheckedAt?: string;
+  };
+  /** A consequence the agent couldn't confirm, or sources that disagree. Asking the agent becomes the main action. */
+  uncertain?: {
+    title?: string;
+    text: ReactNode;
+    sources?: string[];
+    checkedAt?: string;
+    /** Text of the tick that unlocks approving anyway. false: no approving until it's clarified. */
+    acknowledge?: string | false;
+  };
 };
 
 export type ApprovalDecision =
@@ -92,10 +110,13 @@ export type ApprovalDecision =
   | "rejected"
   | "expired"
   | "withdrawn"
-  | "superseded";
+  | "superseded"
+  /** The reviewer asked the agent to check something. Nothing can be approved until a new revision arrives. */
+  | "clarifying";
 
 export type ApprovalExecution = {
-  status: "queued" | "running" | "done" | "partial" | "failed" | "unknown";
+  /** cancelled: stopped before it ran, so nothing happened. */
+  status: "queued" | "running" | "done" | "partial" | "failed" | "unknown" | "cancelled";
   /** One line on what actually happened. */
   message?: string;
   /** Extra facts for the receipt: references, times, notifications. */
@@ -135,6 +156,13 @@ type Props = {
   onWithdraw?: () => void;
   /** Cancel a queued execution. Only shown while `execution.cancellable`. */
   onCancel?: () => void;
+  /** Ask the agent to check an unknown consequence. Shown when `request.uncertain` is set. */
+  onClarify?: (question: string) => void;
+  clarifyLabel?: string;
+  /** Show the reviewer's name on the decision. false shows "a reviewer" (for exports or other viewers). Default true. */
+  showReviewer?: boolean;
+  /** How long the host keeps this record, from its own policy. Shown on the receipt only when passed. */
+  retention?: { label: string; until?: string };
   /** Retry a failed submission (same decision id) or failed items. */
   onRetry?: () => void;
   /** Check an unknown outcome before any retry. */
@@ -146,6 +174,10 @@ type Props = {
   onFeedback?: (text: string) => void;
   /** Focus the safe choice when the card appears. Off by default: streamed cards never steal focus. */
   autoFocus?: boolean;
+  /** Open with the editor showing, for docs and stories. Focus is not moved into it on mount. */
+  defaultEditing?: boolean;
+  /** Draft values the editor opens with when `defaultEditing` is set, such as { amount: "200.00" }. */
+  defaultDrafts?: Record<string, string>;
   className?: string;
 };
 
@@ -158,10 +190,17 @@ const RISK: Record<Risk, { label: string; style: string }> = {
 /** Clicks this soon after a card (or revision) appears are ignored, so a stray Enter or tap never approves. */
 const ARM_MS = 600;
 
+/**
+ * Cards in the first render (server HTML and its hydration) show at once; only cards that appear later, such as
+ * one streamed into a chat, fade in. Server and client then render the same markup, with or without reduced motion,
+ * and a page never sits invisible waiting for JavaScript.
+ */
+let pageHydrated = false;
+
 const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const primary = cn(btn, "bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground");
 const secondary = cn(btn, "border border-border bg-background text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50");
-const link = "inline-flex min-h-7 items-center rounded px-1 text-sm text-primary underline-offset-4 hover:underline pointer-coarse:min-h-11";
+const link = "inline-flex min-h-7 items-center rounded px-1 text-sm text-primary-text underline-offset-4 hover:underline pointer-coarse:min-h-11";
 
 function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"; children: ReactNode }) {
   const style = {
@@ -169,7 +208,7 @@ function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"
     ok: "bg-success/10 text-success",
     bad: "bg-danger/10 text-danger",
     mut: "bg-muted text-foreground/80",
-    info: "bg-primary/10 text-primary",
+    info: "bg-primary/10 text-primary-text",
   }[tone];
   return <span className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium", style)}>{children}</span>;
 }
@@ -194,7 +233,7 @@ export function ApprovalStep(props: Props) {
     request: r,
     decision,
     execution,
-    decidedBy,
+    decidedBy: decidedByRaw,
     notAuthorized,
     statusNote,
     reviewers,
@@ -212,26 +251,50 @@ export function ApprovalStep(props: Props) {
     onRefresh,
     refreshLabel = "Ask again",
     onFeedback,
+    onClarify,
+    clarifyLabel = "Ask the agent to check",
+    showReviewer = true,
+    retention,
     autoFocus = false,
+    defaultEditing = false,
+    defaultDrafts,
     className,
   } = props;
+
+  const decidedBy =
+    decidedByRaw && decidedByRaw.kind !== "policy" && !showReviewer ? { ...decidedByRaw, name: "a reviewer" } : decidedByRaw;
 
   const uid = useId();
   const titleId = `${uid}-title`;
   const reduce = useReducedMotion();
+  const [enter] = useState(() => pageHydrated);
+  useEffect(() => {
+    pageHydrated = true;
+  }, []);
   const key = `${r.id}#${r.revision}`;
 
   const [ack, setAck] = useState(false);
   const [selected, setSelected] = useState<string[]>(() => (r.items ?? []).filter((i) => i.selected !== false).map((i) => i.id));
   const [scope, setScope] = useState(r.scopes?.[0]?.id);
-  const [editing, setEditing] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [editing, setEditing] = useState(defaultEditing);
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => (defaultEditing && defaultDrafts) || {});
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState("");
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [armed, setArmed] = useState(false);
+  const [ackUnknown, setAckUnknown] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [announce, setAnnounce] = useState("");
   const sent = useRef<string | null>(null);
   const safeRef = useRef<HTMLButtonElement>(null);
+  const editRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  /** Set by Edit, so the editor takes focus when it opens. */
+  const focusEditor = useRef(false);
+  /** True while focus is inside this card. Only then may a state change move focus. */
+  const focusInside = useRef(false);
 
   // A new request or revision resets everything the reviewer did on the old one.
   const [seen, setSeen] = useState(key);
@@ -244,6 +307,9 @@ export function ApprovalStep(props: Props) {
     setSelected((r.items ?? []).filter((i) => i.selected !== false).map((i) => i.id));
     setScope(r.scopes?.[0]?.id);
     setArmed(false);
+    setAckUnknown(false);
+    setAsking(false);
+    setQuestion("");
   }
 
   useEffect(() => {
@@ -251,6 +317,14 @@ export function ApprovalStep(props: Props) {
     const t = setTimeout(() => setArmed(true), ARM_MS);
     return () => clearTimeout(t);
   }, [key]);
+
+  // When the host puts the same revision back to pending (a failed send, a withdrawn route), allow one new submit.
+  const lastDecision = useRef(decision);
+  useEffect(() => {
+    const was = lastDecision.current;
+    lastDecision.current = decision;
+    if (was !== decision && (decision === "pending" || decision === "deferred")) sent.current = null;
+  }, [decision]);
 
   useEffect(() => {
     if (autoFocus && (decision === "pending" || decision === "deferred")) safeRef.current?.focus();
@@ -266,7 +340,8 @@ export function ApprovalStep(props: Props) {
   const count = r.items ? selected.length : 1;
   const label = typeof r.actionLabel === "function" ? r.actionLabel({ selected: count, scope }) : r.actionLabel;
   const needsAck = !!r.confirm;
-  const canApprove = !r.blocked && (!needsAck || ack) && count > 0 && !notAuthorized;
+  const unknownOk = !r.uncertain || (r.uncertain.acknowledge !== false && ackUnknown);
+  const canApprove = !r.blocked && (!needsAck || ack) && count > 0 && !notAuthorized && unknownOk;
 
   const approve = () => {
     // One submission per revision: a double click or a retry of an old card never sends twice.
@@ -277,6 +352,7 @@ export function ApprovalStep(props: Props) {
 
   const startEdit = (draft?: Record<string, string>) => {
     setDrafts(draft ?? {});
+    focusEditor.current = true;
     setEditing(true);
   };
 
@@ -295,6 +371,7 @@ export function ApprovalStep(props: Props) {
     if (decision === "routed") return <Chip tone="warn"><UserRound size={12} aria-hidden /> Waiting on another reviewer</Chip>;
     if (decision === "submitting") return <Chip tone="mut"><LoaderCircle size={12} className="animate-spin motion-reduce:animate-none" aria-hidden /> Sending your decision</Chip>;
     if (decision === "failed") return <Chip tone="bad"><TriangleAlert size={12} aria-hidden /> Decision not delivered</Chip>;
+    if (decision === "clarifying") return <Chip tone="info"><LoaderCircle size={12} className="animate-spin motion-reduce:animate-none" aria-hidden /> Checking with the agent</Chip>;
     return <Chip tone="warn"><Clock size={12} aria-hidden /> Approval required</Chip>;
   };
 
@@ -322,6 +399,7 @@ export function ApprovalStep(props: Props) {
       partial: <Chip tone="warn"><TriangleAlert size={12} aria-hidden /> Partly done</Chip>,
       failed: <Chip tone="bad"><TriangleAlert size={12} aria-hidden /> Failed</Chip>,
       unknown: <Chip tone="bad"><TriangleAlert size={12} aria-hidden /> Outcome unknown</Chip>,
+      cancelled: <Chip tone="mut"><X size={12} aria-hidden /> Cancelled</Chip>,
     };
     return map[execution.status];
   };
@@ -329,11 +407,107 @@ export function ApprovalStep(props: Props) {
   const ended = decision === "rejected" || decision === "expired" || decision === "withdrawn" || decision === "superseded";
   const showDetails = !ended || decision === "rejected";
 
+  // One polite message per change, from a single live region that is always mounted.
+  const said = (t?: string) => (t ? t.replace(/\.?$/, ".") : "");
+  const message = (() => {
+    if (editing) return "";
+    if (decision === "approved") {
+      const st = execution?.status;
+      if (decidedBy?.kind === "policy" && st === "done") return `Done, allowed by policy. ${said(execution?.message)}`;
+      if (!st || st === "queued") return "Approved. Not run yet.";
+      if (st === "running") return "Running.";
+      if (st === "done") return `Done. ${said(execution?.message)}`;
+      if (st === "partial") return `Partly done. ${said(execution?.message)}`;
+      if (st === "failed") return `Failed. ${said(execution?.message)}`;
+      if (st === "cancelled") return "Cancelled. Nothing happened.";
+      return "Outcome unknown. Check before retrying.";
+    }
+    switch (decision) {
+      case "pending":
+        if (r.previous?.status === "invalidated") return `Your approval wasn't used. ${said(r.previous.reason)} Review revision ${r.revision}.`;
+        return r.revision > 1 ? `Revision ${r.revision} ready: ${r.title}.` : `Approval needed: ${r.title}.`;
+      case "deferred": return "Deferred. Still pending.";
+      case "routed": return "Sent to another reviewer.";
+      case "submitting": return "Sending your decision. Nothing has run yet.";
+      case "failed": return "Your decision didn't reach the agent. Nothing has run.";
+      case "clarifying": return "Question sent. Nothing runs while the agent checks.";
+      case "rejected": return "Rejected. Nothing was done.";
+      case "expired": return "Expired. Nothing was done.";
+      case "withdrawn": return "Withdrawn. Nothing was done.";
+      case "superseded": return "This revision was replaced and can no longer be approved.";
+    }
+  })();
+  useEffect(() => {
+    const t = setTimeout(() => setAnnounce(message), 60);
+    return () => clearTimeout(t);
+  }, [message]);
+
+  // Edit puts focus in the first field; Discard or Escape returns it to Edit (not after a new revision arrives).
+  const editKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (editing) {
+      editKey.current = key;
+      // Only an Edit the reviewer chose moves focus; an editor that opens with the card (defaultEditing) leaves it alone.
+      if (focusEditor.current) {
+        focusEditor.current = false;
+        cardRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
+      }
+    } else if (editKey.current === key && focusInside.current) {
+      editRef.current?.focus();
+    }
+    if (!editing) editKey.current = null;
+  }, [editing, key]);
+
+  // Focus only moves if it was already in this card: async updates never pull it from elsewhere on the page.
+  // A new revision always lands on its heading, so the reviewer starts reading the changed request from the top.
+  const focusedKey = useRef(key);
+  useEffect(() => {
+    if (focusedKey.current === key) return;
+    focusedKey.current = key;
+    if (focusInside.current) headingRef.current?.focus();
+  }, [key]);
+  // A new decision or outcome moves focus to the heading only if the control that had it is gone.
+  useEffect(() => {
+    if (!focusInside.current) return;
+    const card = cardRef.current;
+    const active = document.activeElement;
+    if (card && (!active || active === document.body || !card.contains(active))) headingRef.current?.focus();
+  }, [decision, execution?.status]);
+
+  useEffect(() => {
+    if (asking) document.getElementById(`${uid}-q`)?.focus();
+  }, [asking, uid]);
+
+  const sendQuestion = () => {
+    if (!onClarify) return;
+    const q = question.trim() || (typeof r.uncertain?.title === "string" ? r.uncertain.title : "Please confirm the impact before I decide.");
+    onClarify(q);
+    setAsking(false);
+  };
+  const approveBlockedReason = r.blocked
+    ? r.blocked
+    : r.uncertain && !unknownOk
+      ? r.uncertain.acknowledge === false
+        ? "the agent hasn't confirmed the impact yet."
+        : "tick the box above to accept the unconfirmed impact."
+      : undefined;
+
   return (
     <motion.section
-      initial={reduce ? false : { opacity: 0, y: 6 }}
+      initial={!enter || reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+      ref={cardRef}
+      onFocus={() => (focusInside.current = true)}
+      onKeyDown={(e) => {
+        // Escape backs out of editing or the question box, wherever focus is in the card.
+        if (e.key !== "Escape") return;
+        if (editing) setEditing(false);
+        else if (asking) setAsking(false);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focusInside.current = false;
+      }}
       aria-labelledby={titleId}
       aria-busy={decision === "submitting" || execution?.status === "running" || undefined}
       data-request={r.id}
@@ -353,14 +527,29 @@ export function ApprovalStep(props: Props) {
         {open && !editing && <span className={cn("rounded-full px-2 py-0.5 text-xs", RISK[r.risk].style)}>{RISK[r.risk].label}</span>}
         {r.requester && <span className="ml-auto text-xs text-muted-foreground">{r.requester}</span>}
       </div>
-      <h3 id={titleId} className="mt-2 text-[15px] font-semibold leading-snug">
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announce}
+      </p>
+      <h3 id={titleId} ref={headingRef} tabIndex={-1} className="mt-2 text-[15px] font-semibold leading-snug focus:outline-none">
         {r.title}
       </h3>
       {r.reason && showDetails && !editing && <p className="mt-0.5 text-[13px] text-muted-foreground">{r.reason}</p>}
 
+      {/* The last approval was not used: something material changed before it ran. */}
+      {r.previous?.status === "invalidated" && !ended && decision !== "approved" && !editing && (
+        <Evidence
+          e={{
+            tone: "block",
+            title: `Your approval of Rev ${r.previous.revision} wasn't used`,
+            text: r.previous.reason ?? "Something changed before it ran, so nothing was done.",
+            checkedAt: r.previous.recheckedAt,
+          }}
+        />
+      )}
+
       {/* Ended states: say what did not happen */}
       {ended && (
-        <p role="status" className="mt-1">
+        <p className="mt-1">
           {decision === "rejected" && "Not done. The agent stopped this action and changed nothing."}
           {decision === "expired" && "No decision was made in time, so nothing was done."}
           {decision === "withdrawn" && (statusNote ?? "The agent withdrew this request. Nothing was done.")}
@@ -470,6 +659,24 @@ export function ApprovalStep(props: Props) {
       {/* Evidence */}
       {showDetails && !ended && !editing && r.evidence?.map((e) => <Evidence key={e.title} e={e} />)}
 
+      {/* A consequence nobody could confirm: say so, show the sources, and make asking the default. */}
+      {showDetails && !ended && !editing && r.uncertain && decision !== "approved" && (
+        <Section title="Impact not confirmed">
+          <div className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2">
+            <p className="flex items-center gap-1.5 font-semibold text-warning">
+              <TriangleAlert size={14} aria-hidden /> {r.uncertain.title ?? "The agent couldn't confirm every effect"}
+            </p>
+            <div className="mt-0.5">{r.uncertain.text}</div>
+            {(r.uncertain.sources?.length || r.uncertain.checkedAt) && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {r.uncertain.sources?.join(" · ")}
+                {r.uncertain.checkedAt && `${r.uncertain.sources?.length ? " · " : ""}Checked ${r.uncertain.checkedAt}`}
+              </p>
+            )}
+          </div>
+        </Section>
+      )}
+
       {/* Impact */}
       {showDetails && !ended && !editing && r.impact && r.impact.length > 0 && (
         <Section title="Impact">
@@ -490,6 +697,34 @@ export function ApprovalStep(props: Props) {
       )}
 
       {(decision === "deferred" || decision === "routed") && statusNote && <p className="mt-3 text-[13px]">{statusNote}</p>}
+
+      {decision === "clarifying" && (
+        <div className="mt-3">
+          {statusNote && (
+            <div className="rounded-lg bg-muted/60 px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Your question</p>
+              <p>{statusNote}</p>
+            </div>
+          )}
+          <p className="mt-2 text-[13px]">Nothing runs while the agent checks. You&apos;ll get a new revision with the answer.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => onReject()} className={secondary}>
+              Reject
+            </button>
+            {onWithdraw && (
+              <button type="button" onClick={onWithdraw} className={secondary}>
+                Withdraw question
+              </button>
+            )}
+            <button type="button" aria-disabled="true" aria-describedby={`${uid}-wait`} className={cn(secondary, "cursor-not-allowed sm:ml-auto")}>
+              {label}
+            </button>
+          </div>
+          <p id={`${uid}-wait`} className="mt-2 text-xs text-muted-foreground">
+            {label} is unavailable until the agent answers.
+          </p>
+        </div>
+      )}
       {reviewers && reviewers.length > 0 && (decision === "routed" || open) && (
         <Section title="Reviewers">
           <ul className="space-y-0.5 text-[13px]">
@@ -539,23 +774,35 @@ export function ApprovalStep(props: Props) {
               <span>{r.confirm}</span>
             </label>
           )}
+          {r.uncertain && r.uncertain.acknowledge !== false && !r.blocked && (
+            <label className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2">
+              <input type="checkbox" checked={ackUnknown} onChange={(e) => setAckUnknown(e.target.checked)} className="mt-1 size-4 accent-[var(--warning)]" />
+              <span>{r.uncertain.acknowledge ?? "I accept that this effect isn't confirmed"}</span>
+            </label>
+          )}
+          {asking && onClarify && (
+            <div className="rounded-lg border border-border p-3">
+              <label htmlFor={`${uid}-q`} className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Your question for the agent
+              </label>
+              <textarea id={`${uid}-q`} rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-base sm:text-sm" />
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" onClick={sendQuestion} className={primary}>
+                  Send question
+                </button>
+                <button type="button" onClick={() => setAsking(false)} className={secondary}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+          {/* Reject first and the decision last, so the safe choice comes first in reading and tab order. */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={approve}
-              disabled={!canApprove}
-              aria-describedby={r.blocked ? `${uid}-blocked` : undefined}
-              className={r.safer || needsAck ? cn(secondary, "enabled:border-danger/50 enabled:text-danger") : primary}
-            >
-              {label}
+            <button ref={safeRef} type="button" onClick={() => onReject()} className={secondary}>
+              {r.items ? "Don't do any" : "Reject"}
             </button>
-            {r.alternatives?.map((a) => (
-              <button key={a.label} type="button" onClick={() => (a.draft ? startEdit(a.draft) : a.onSelect?.())} className={r.blocked ? primary : secondary}>
-                {a.label}
-              </button>
-            ))}
             {onRevise && editable.length > 0 && (
-              <button type="button" onClick={() => startEdit()} className={secondary}>
+              <button ref={editRef} type="button" onClick={() => startEdit()} className={secondary}>
                 <Pencil size={14} aria-hidden /> Edit
               </button>
             )}
@@ -564,18 +811,40 @@ export function ApprovalStep(props: Props) {
                 {routeLabel}
               </button>
             )}
-            <button ref={safeRef} type="button" onClick={() => onReject()} className={secondary}>
-              {r.items ? "Don't do any" : "Reject"}
-            </button>
             {onDefer && decision === "pending" && (
               <button type="button" onClick={onDefer} className={link}>
                 {deferLabel}
               </button>
             )}
+            <span className="flex flex-wrap items-center gap-2 sm:ml-auto">
+              {/* aria-disabled, not disabled: a blocked action stays reachable so keyboard users hear why. */}
+              <button
+                type="button"
+                onClick={approve}
+                aria-disabled={!canApprove || undefined}
+                aria-describedby={approveBlockedReason ? `${uid}-blocked` : undefined}
+                className={cn(
+                  r.safer || needsAck ? cn(secondary, "border-danger/50 text-danger") : r.uncertain ? secondary : primary,
+                  "aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-muted aria-disabled:text-muted-foreground",
+                )}
+              >
+                {label}
+              </button>
+              {r.alternatives?.map((a) => (
+                <button key={a.label} type="button" onClick={() => (a.draft ? startEdit(a.draft) : a.onSelect?.())} className={r.blocked ? primary : secondary}>
+                  {a.label}
+                </button>
+              ))}
+              {r.uncertain && onClarify && !asking && (
+                <button type="button" onClick={() => setAsking(true)} className={primary}>
+                  {clarifyLabel}
+                </button>
+              )}
+            </span>
           </div>
-          {r.blocked && (
+          {approveBlockedReason && (
             <p id={`${uid}-blocked`} className="text-xs text-muted-foreground">
-              {label} is unavailable: {r.blocked}
+              {label} is unavailable: {approveBlockedReason}
             </p>
           )}
         </div>
@@ -590,14 +859,14 @@ export function ApprovalStep(props: Props) {
       )}
 
       {decision === "submitting" && (
-        <p role="status" className="mt-4 text-muted-foreground">
+        <p className="mt-4 text-muted-foreground">
           Sending your decision. Nothing has run yet.
         </p>
       )}
 
       {decision === "failed" && (
         <div className="mt-4">
-          <p role="status">Your decision didn&apos;t reach the agent. Nothing has run.</p>
+          <p>Your decision didn&apos;t reach the agent. Nothing has run.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {onRetry && (
               <button type="button" onClick={onRetry} className={primary}>
@@ -645,12 +914,19 @@ export function ApprovalStep(props: Props) {
         </button>
       )}
 
-      {decision === "approved" && <Outcome execution={execution} decidedBy={decidedBy} request={r} onCancel={onCancel} onRetry={onRetry} onCheck={onCheck} />}
+      {decision === "approved" && (
+        <Outcome execution={execution} decidedBy={decidedBy} request={r} retention={retention} onCancel={onCancel} onRetry={onRetry} onCheck={onCheck} />
+      )}
 
       {r.previous && (
         <p className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
           <Chip tone="mut">Rev {r.previous.revision}</Chip>
-          {r.previous.summary} · {r.previous.status === "replaced" ? `replaced by Rev ${r.revision}, can no longer be approved` : "expired, no longer valid"}
+          {r.previous.summary} ·{" "}
+          {r.previous.status === "replaced"
+            ? `replaced by Rev ${r.revision}, can no longer be approved`
+            : r.previous.status === "invalidated"
+              ? "approved, but invalidated before it ran"
+              : "expired, no longer valid"}
         </p>
       )}
     </motion.section>
@@ -672,6 +948,7 @@ function Fields({ fields }: { fields: ApprovalField[] }) {
               </>
             )}
             {f.value}
+            {f.sensitive && <span className="ml-1.5 text-xs font-normal text-muted-foreground">(masked)</span>}
             {f.flag && <span className="ml-1.5 align-middle"><Chip tone="bad">{f.flag}</Chip></span>}
           </dd>
         </div>
@@ -736,6 +1013,7 @@ function Outcome({
   execution,
   decidedBy,
   request: r,
+  retention,
   onCancel,
   onRetry,
   onCheck,
@@ -743,17 +1021,18 @@ function Outcome({
   execution?: ApprovalExecution;
   decidedBy?: Props["decidedBy"];
   request: ApprovalRequest;
+  retention?: Props["retention"];
   onCancel?: () => void;
   onRetry?: () => void;
   onCheck?: () => void;
 }) {
   const s = execution?.status;
-  const final = s === "done" || s === "partial" || s === "failed" || s === "unknown";
+  const final = s === "done" || s === "partial" || s === "failed" || s === "unknown" || s === "cancelled";
 
   if (!final) {
     return (
       <div className="mt-3 space-y-2">
-        <div role="status" className="rounded-lg border border-border px-3 py-2">
+        <div className="rounded-lg border border-border px-3 py-2">
           {s === "running" ? (
             <>
               <p className="flex items-center justify-between gap-2">
@@ -806,7 +1085,7 @@ function Outcome({
             {decidedBy && decidedBy.kind !== "policy" && ` · ${decidedBy.name}, ${decidedBy.at}`}
           </p>
         </div>
-        <div className="min-w-0 rounded-lg border border-border px-3 py-2 [overflow-wrap:anywhere]" role="status">
+        <div className="min-w-0 rounded-lg border border-border px-3 py-2 [overflow-wrap:anywhere]">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">What happened</p>
           <p className={cn(s === "failed" || s === "unknown" ? "text-danger" : undefined)}>{execution?.message}</p>
           {execution?.facts && (
@@ -832,6 +1111,12 @@ function Outcome({
         </ul>
       )}
       {execution?.undo && <p className="mt-2 text-xs text-muted-foreground">{execution.undo}</p>}
+      {retention && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {retention.label}
+          {retention.until && ` · until ${retention.until}`}
+        </p>
+      )}
       {(s === "unknown" && onCheck) || ((s === "failed" || s === "partial") && onRetry) ? (
         <div className="mt-2 flex gap-2">
           {s === "unknown" && onCheck && (

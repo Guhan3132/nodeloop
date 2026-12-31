@@ -7,17 +7,17 @@
       "$description": "Surface: Page and preview background",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(0.145 0 0)"
+          "dark": "oklch(0.1921 0.004 286.02)"
         }
       }
     },
     "foreground": {
       "$type": "color",
-      "$value": "oklch(0.145 0 0)",
+      "$value": "oklch(0.1785 0.0041 285.98)",
       "$description": "Surface: Main text",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(0.985 0 0)"
+          "dark": "oklch(0.9467 0.0027 286.35)"
         }
       }
     },
@@ -27,57 +27,57 @@
       "$description": "Surface: Cards, panels and popovers. Always opaque",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(0.205 0 0)"
+          "dark": "oklch(0.2363 0.0057 285.96)"
         }
       }
     },
     "muted": {
       "$type": "color",
-      "$value": "oklch(0.97 0 0)",
+      "$value": "oklch(0.9734 0.0013 286.38)",
       "$description": "Surface: Quiet fills: inputs, chips, hover on lists",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(0.269 0 0)"
+          "dark": "oklch(0.2702 0.0073 285.9)"
         }
       }
     },
     "muted-foreground": {
       "$type": "color",
-      "$value": "oklch(0.53 0 0)",
+      "$value": "oklch(0.513 0.0125 285.95)",
       "$description": "Surface: Secondary text and icons. Passes AA on card and muted",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(0.708 0 0)"
+          "dark": "oklch(0.7118 0.0129 286.07)"
         }
       }
     },
     "accent": {
       "$type": "color",
-      "$value": "oklch(0.97 0 0)",
+      "$value": "oklch(0.9734 0.0013 286.38)",
       "$description": "Surface: Hover and selected fills",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(0.269 0 0)"
+          "dark": "oklch(0.2702 0.0073 285.9)"
         }
       }
     },
     "border": {
       "$type": "color",
-      "$value": "oklch(0.922 0 0)",
+      "$value": "oklch(0.9439 0.004 286.32)",
       "$description": "Surface: Dividers and outlines",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(1 0 0 / 10%)"
+          "dark": "oklch(0.3032 0.0089 285.86)"
         }
       }
     },
     "input": {
       "$type": "color",
-      "$value": "oklch(0.922 0 0)",
+      "$value": "oklch(0.9112 0.0067 286.27)",
       "$description": "Surface: Form control borders",
       "$extensions": {
         "dev.nodeloop": {
-          "dark": "oklch(1 0 0 / 15%)"
+          "dark": "oklch(0.3507 0.0103 285.86)"
         }
       }
     },
@@ -98,6 +98,16 @@
       "$extensions": {
         "dev.nodeloop": {
           "dark": "oklch(1 0 0)"
+        }
+      }
+    },
+    "primary-text": {
+      "$type": "color",
+      "$value": "oklch(0.4882 0.2172 264.38)",
+      "$description": "Brand: Brand-coloured text, links and icons on card, background and a primary/10 tint. Passes AA on all three. Use primary for fills",
+      "$extensions": {
+        "dev.nodeloop": {
+          "dark": "oklch(0.7232 0.1429 265.38)"
         }
       }
     },

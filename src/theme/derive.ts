@@ -4,11 +4,13 @@
  * like the shadcn and Tailwind v4 defaults.
  */
 
-export type ThemeTokens = { primary: string; "primary-foreground": string; ring: string } & Partial<Record<"muted" | "accent" | "border" | "input", string>>;
+export type ThemeTokens = { primary: string; "primary-foreground": string; "primary-text": string; ring: string } & Partial<Record<"muted" | "accent" | "border" | "input", string>>;
 
 export type ThemeReport = {
   /** Contrast of the text on the primary button, per mode. WCAG AA for text is 4.5, AAA is 7. */
   onPrimary: { light: number; dark: number };
+  /** Contrast of brand text (primary-text) on a primary/10 tint over the card, its hardest case. AA is 4.5. */
+  primaryText: { light: number; dark: number };
   /** Contrast of the focus ring against the card, per mode. WCAG AA for UI is 3. */
   ring: { light: number; dark: number };
   /** True when the brand colour had to be darkened or lightened to reach those targets. */
@@ -153,9 +155,15 @@ function reach(color: Rgb, against: Rgb, min: number, direction: "darker" | "lig
 const WHITE: Rgb = [255, 255, 255];
 const INK: Rgb = [24, 24, 27];
 const BLACK: Rgb = [0, 0, 0];
-/** The default --card in each mode (oklch(1 0 0) and oklch(0.205 0 0)), which every contrast is checked against. */
+/**
+ * The default --card in each mode (#ffffff and #1e1e21), which every contrast is checked against.
+ * shadcn's own dark card (#171717) is darker, so a colour that passes on ours passes there too.
+ */
 const LIGHT_CARD = WHITE;
-const DARK_CARD: Rgb = [23, 23, 23];
+const DARK_CARD: Rgb = [30, 30, 33];
+
+/** A colour at `alpha` over a background, like Tailwind's bg-primary/10. */
+export const over = (fg: Rgb, alpha: number, bg: Rgb): Rgb => fg.map((c, i) => Math.round(c * alpha + bg[i] * (1 - alpha))) as Rgb;
 
 /**
  * The text colour for a given background: white if it passes AA (4.5), else near-black if that does,
@@ -176,8 +184,8 @@ const STATUS_HUES: ["danger" | "warning" | "success", string, number][] = [
 
 // Default neutral lightness, so "tint neutrals" keeps the layout and only adds a trace of the brand hue.
 const NEUTRALS = {
-  light: { muted: 0.97, accent: 0.97, border: 0.922, input: 0.922 },
-  dark: { muted: 0.269, accent: 0.269, border: 0.3, input: 0.35 },
+  light: { muted: 0.973, accent: 0.973, border: 0.944, input: 0.911 },
+  dark: { muted: 0.27, accent: 0.27, border: 0.303, input: 0.351 },
 };
 
 export function deriveTheme(colour: string, options: ThemeOptions = {}): DerivedTheme | null {
@@ -203,11 +211,16 @@ export function deriveTheme(colour: string, options: ThemeOptions = {}): Derived
     else warnings.push("White text does not fit this colour in dark mode, so dark text is used there.");
   }
 
+  // Brand text: the primary colour, darkened (light) or lightened (dark) until it reads at 4.5:1 on a
+  // primary/10 tint over the card. That tint is the hardest case, so the card and background pass too.
+  const textLight = reach(primaryLight.rgb, over(primaryLight.rgb, 0.1, LIGHT_CARD), 4.5, "darker");
+  const textDark = reach(primaryDark.rgb, over(primaryDark.rgb, 0.1, DARK_CARD), 4.5, "lighter");
+
   const tint = (mode: "light" | "dark") =>
     options.tintNeutrals ? Object.fromEntries(Object.entries(NEUTRALS[mode]).map(([k, l]) => [k, oklchCss(fromOklch({ l, c: 0.012, h: h.h }).map(Math.round) as Rgb)])) : {};
 
-  const light: ThemeTokens = { primary: oklchCss(primaryLight.rgb), "primary-foreground": oklchCss(onColour(primaryLight.rgb)), ring: oklchCss(ringLight.rgb), ...tint("light") };
-  const dark: ThemeTokens = { primary: oklchCss(primaryDark.rgb), "primary-foreground": oklchCss(onColour(primaryDark.rgb)), ring: oklchCss(primaryDark.rgb), ...tint("dark") };
+  const light: ThemeTokens = { primary: oklchCss(primaryLight.rgb), "primary-foreground": oklchCss(onColour(primaryLight.rgb)), "primary-text": oklchCss(textLight.rgb), ring: oklchCss(ringLight.rgb), ...tint("light") };
+  const dark: ThemeTokens = { primary: oklchCss(primaryDark.rgb), "primary-foreground": oklchCss(onColour(primaryDark.rgb)), "primary-text": oklchCss(textDark.rgb), ring: oklchCss(primaryDark.rgb), ...tint("dark") };
 
   let statusClash: ThemeReport["statusClash"] = null;
   if (h.c > 0.08) {
@@ -231,6 +244,10 @@ export function deriveTheme(colour: string, options: ThemeOptions = {}): Derived
     dark,
     report: {
       onPrimary: { light: round(contrast(rgbOf(light.primary), rgbOf(light["primary-foreground"]))), dark: round(contrast(rgbOf(dark.primary), rgbOf(dark["primary-foreground"]))) },
+      primaryText: {
+        light: round(contrast(rgbOf(light["primary-text"]), over(rgbOf(light.primary), 0.1, LIGHT_CARD))),
+        dark: round(contrast(rgbOf(dark["primary-text"]), over(rgbOf(dark.primary), 0.1, DARK_CARD))),
+      },
       ring: { light: round(contrast(rgbOf(light.ring), LIGHT_CARD)), dark: round(contrast(rgbOf(dark.ring), DARK_CARD)) },
       adjusted: { light: primaryLight.changed || ringLight.changed, dark: primaryDark.changed },
       statusClash,
