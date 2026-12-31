@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { cn } from "@/lib/cn";
 import type { Pattern } from "@/registry";
-import { CopyButton } from "./Stage";
 
 /** A numbered section under the preview: "01  Why it matters". */
 export function Section({ n, title, aside, children, id }: { n: number; title: string; aside?: ReactNode; children: ReactNode; id?: string }) {
@@ -83,13 +82,7 @@ export function A11yList({ items }: { items: string[] }) {
 export function Usage({ install, usage, file }: { install: string; usage: string; file: string }) {
   return (
     <div className="space-y-2.5">
-      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 text-[12.5px]">
-        <span className="text-muted-foreground">Install</span>
-        <code className="min-w-0 break-all font-mono text-xs">{install}</code>
-        <span className="ml-auto">
-          <CopyButton text={install} what="install command" />
-        </span>
-      </div>
+      <CodeBlock code={install} file="terminal" />
       <CodeBlock code={usage} file={file} />
     </div>
   );
