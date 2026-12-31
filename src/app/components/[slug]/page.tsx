@@ -124,7 +124,7 @@ function Released({ pattern }: { pattern: Pattern }) {
         <DosDonts pattern={pattern} />
       </Section>
       {rest.length > 0 && (
-        <Section n={++n} title="UX guidance">
+        <Section n={++n} id="guidance" title="UX guidance">
           <div className={prose}>
             {rest.map((p) => (
               <p key={p.slice(0, 40)} className="mb-2.5">

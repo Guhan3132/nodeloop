@@ -272,3 +272,71 @@ button:disabled {
   from { opacity: 0; transform: scale(0); }
   to { opacity: 1; transform: none; }
 }
+
+/* Landing "03 · Built in" bento (BuiltIn.tsx). Static by default, which is also the reduced-motion look.
+   The tile loops run only while the grid is on screen (data-live); the centre badge pops in once (data-play). */
+@media (prefers-reduced-motion: no-preference) {
+  .bento[data-live] .bn-theme { animation: bn-theme 6s ease-in-out infinite; }
+  .bento[data-live] .bn-sun { animation: bn-sun 6s ease-in-out infinite; }
+  .bento[data-live] .bn-moon { animation: bn-moon 6s ease-in-out infinite; }
+  .bento[data-live] .bn-tint { animation: bn-tint 6s ease-in-out infinite; }
+  .bento[data-live] .bn-pop { animation: bn-pop 6s ease-out infinite; }
+  .bento[data-live] .bn-ring { animation: bn-ring 8s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+  .bento[data-live] .bn-brand { animation: bn-brand 8s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+  .bento[data-live] .bn-h1 { animation: bn-hex1 8s infinite; }
+  .bento[data-live] .bn-h2 { animation: bn-hex2 8s infinite; }
+  .bento[data-live] .bn-h3 { animation: bn-hex3 8s infinite; }
+  .bento[data-live] .bn-h4 { animation: bn-hex4 8s infinite; }
+  .bento[data-live] .bn-key { animation: bn-key 5s ease-out infinite; }
+  .bento[data-live] .bn-focus { animation: bn-focus 5s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+  .bento[data-live] .bn-press { animation: bn-press 5s ease-out infinite; }
+  .bento[data-live] .bn-sr { animation: bn-sr 5s ease-out infinite; }
+  .bento[data-live] .bn-l1 { animation: bn-l1 7s steps(24) infinite; }
+  .bento[data-live] .bn-l2 { animation: bn-l2 7s infinite; }
+  .bento[data-live] .bn-l3 { animation: bn-l3 7s ease-out infinite; }
+  .bento[data-live] .bn-l4 { animation: bn-l4 7s ease-out infinite; }
+
+  .bento[data-armed]:not([data-play]) .bn-badge { opacity: 0; }
+  .bento[data-play] .bn-badge { animation: bn-badge 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+  .bento[data-play] .bn-logo path:first-of-type {
+    stroke-dasharray: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-ring 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+  }
+  .bento[data-play] .bn-logo circle:first-of-type {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-node 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.3s both;
+  }
+}
+@keyframes bn-theme { 0%, 42% { transform: none; } 50%, 92% { transform: translateX(30px); } 100% { transform: none; } }
+@keyframes bn-sun { 0%, 42% { opacity: 1; } 50%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes bn-moon { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bn-tint { 0%, 42% { background: #f6f6f7; } 50%, 92% { background: #eef1f8; } 100% { background: #f6f6f7; } }
+@keyframes bn-pop { 0%, 46% { transform: scale(0.6); opacity: 0; } 54% { transform: scale(1.08); opacity: 1; } 60%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes bn-ring { 0%, 22% { transform: none; } 25%, 47% { transform: translateX(35px); } 50%, 72% { transform: translateX(70px); } 75%, 97% { transform: translateX(105px); } 100% { transform: none; } }
+@keyframes bn-brand { 0%, 22% { background: #2563eb; } 25%, 47% { background: #0f7a55; } 50%, 72% { background: #c4621f; } 75%, 97% { background: #7c3aed; } 100% { background: #2563eb; } }
+@keyframes bn-hex1 { 0%, 22% { opacity: 1; } 25%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes bn-hex2 { 0%, 22% { opacity: 0; } 25%, 47% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes bn-hex3 { 0%, 47% { opacity: 0; } 50%, 72% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes bn-hex4 { 0%, 72% { opacity: 0; } 75%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bn-key { 0%, 8%, 36%, 44%, 100% { transform: none; border-bottom-width: 2px; } 4%, 40% { transform: translateY(1px); border-bottom-width: 1px; } }
+@keyframes bn-focus { 0%, 6% { opacity: 0; left: 0; width: 72px; } 10%, 36% { opacity: 1; left: 0; width: 72px; } 42%, 92% { opacity: 1; left: 80px; width: 84px; } 100% { opacity: 0; left: 80px; width: 84px; } }
+@keyframes bn-press { 0%, 70% { transform: none; } 74% { transform: scale(0.95); } 78%, 100% { transform: none; } }
+@keyframes bn-sr { 0%, 74% { opacity: 0; transform: translateY(4px); } 80%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes bn-l1 { 0% { clip-path: inset(0 100% 0 0); } 18%, 92% { clip-path: inset(0); } 100% { clip-path: inset(0); opacity: 0; } }
+@keyframes bn-l2 { 0%, 24% { opacity: 0; } 28%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bn-l3 { 0%, 40% { opacity: 0; transform: translateY(4px); } 44%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes bn-l4 { 0%, 52% { opacity: 0; transform: translateY(4px); } 56%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes bn-badge { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+/* Landing CTA (page.tsx): the Review, Refine, Verify steps light up in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .cta-step { animation: cta-step 7.5s ease-in-out infinite; }
+  .cta-dot { animation: cta-dot 7.5s ease-in-out infinite; }
+  .cta-step:nth-of-type(2), .cta-step:nth-of-type(2) .cta-dot { animation-delay: 2.5s; }
+  .cta-step:nth-of-type(3), .cta-step:nth-of-type(3) .cta-dot { animation-delay: 5s; }
+}
+@keyframes cta-step { 0%, 30% { background: #f5f6f8; } 36%, 100% { background: rgba(245, 246, 248, 0); } }
+@keyframes cta-dot { 0%, 30% { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.08); } 36%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
