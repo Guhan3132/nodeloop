@@ -7,7 +7,7 @@ const get = (path: string, { ua = "shadcn", ip = "203.0.113.1", method = "GET" }
 describe("installedItem", () => {
   it("reads the item from latest and pinned URLs", () => {
     expect(installedItem(get("/r/approval-step.json"))).toBe("approval-step");
-    expect(installedItem(get("/r/v0.9.0/approval-step.json"))).toBe("approval-step");
+    expect(installedItem(get("/r/v1.0.0/approval-step.json"))).toBe("approval-step");
   });
 
   it("ignores everything that is not an install", () => {
