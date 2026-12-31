@@ -35,8 +35,7 @@ const isPreview = process.env.VERCEL_ENV === "preview";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Patterns merged in 0.5.0: their pages move to the pattern that now holds them, and their
-  // install URLs keep serving the last version (0.4.0), so existing installs and links keep working.
+  // Patterns that were merged into another one: their pages move to the pattern that now holds them.
   async redirects() {
     const merged: Record<string, string> = {
       "activity-indicator": "streaming-response",
@@ -46,10 +45,7 @@ const nextConfig: NextConfig = {
       "interrupt-steer": "prompt-composer",
       "voice-input": "prompt-composer",
     };
-    return Object.entries(merged).flatMap(([from, to]) => [
-      { source: `/components/${from}`, destination: `/components/${to}`, permanent: true },
-      { source: `/r/${from}.json`, destination: `/r/v0.4.0/${from}.json`, permanent: false },
-    ]);
+    return Object.entries(merged).map(([from, to]) => ({ source: `/components/${from}`, destination: `/components/${to}`, permanent: true }));
   },
   async headers() {
     return [

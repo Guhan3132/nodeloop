@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-navy",
+  "type": "registry:theme",
+  "title": "Navy theme",
+  "description": "Sets the brand colour to Navy (#1e3a8a) for light and dark, with contrast checked.",
+  "author": "Nodeloop <https://nodeloop.vercel.app>",
+  "categories": [
+    "theme"
+  ],
+  "cssVars": {
+    "light": {
+      "primary": "oklch(0.3791 0.1378 265.52)",
+      "primary-foreground": "oklch(1 0 0)",
+      "primary-text": "oklch(0.3791 0.1378 265.52)",
+      "ring": "oklch(0.3791 0.1378 265.52)"
+    },
+    "dark": {
+      "primary": "oklch(0.5283 0.1374 265.77)",
+      "primary-foreground": "oklch(1 0 0)",
+      "primary-text": "oklch(0.6492 0.1367 265.76)",
+      "ring": "oklch(0.5283 0.1374 265.77)"
+    }
+  },
+  "docs": "Changes only the brand tokens (primary, primary-foreground, primary-text, ring). Status colours and neutrals are not touched."
+}
