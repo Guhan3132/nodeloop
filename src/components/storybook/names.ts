@@ -28,5 +28,12 @@ export function railGroups(): RailGroups {
   };
 }
 
+/** Every built pattern by category, released ones flagged, for the rail. */
+export function categoryGroups(): { category: Category; items: (Pattern & { released: boolean })[] }[] {
+  return categories
+    .map((category) => ({ category, items: patterns.filter((p) => p.category === category).map((p) => ({ ...p, released: isAvailable(p.slug) })) }))
+    .filter((g) => g.items.length > 0);
+}
+
 /** The first released pattern, where "Open Approval" and /components lead. */
 export const firstAvailable = () => railGroups().available[0];

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { displayName, releaseLabel } from "@/components/storybook/names";
 import { Rail } from "@/components/storybook/Rail";
 import { UpcomingStage } from "@/components/storybook/Upcoming";
-import { LATEST_RELEASE, available, getPattern, isAvailable, patterns, planned } from "@/registry";
+import { available, getPattern, isAvailable, patterns, planned } from "@/registry";
 import { ApprovalStory, approvalStates } from "@/registry/approval-step/demo";
 
 let path = "/components/approval-step";
@@ -17,23 +17,23 @@ const root = process.cwd();
 const shipped = readFileSync(join(root, "src/registry/approval-step/approval-step.tsx"), "utf8").replaceAll("\r\n", "\n").replaceAll('"@/lib/cn"', '"@/lib/utils"');
 
 describe("Patterns rail", () => {
-  it("groups patterns into Available now, Upcoming and Planned from the registry", () => {
+  it("lists every built pattern under its category, marks released ones New, then Planned", () => {
     path = "/components/approval-step";
     render(<Rail />);
     const nav = screen.getByRole("navigation", { name: "Patterns" });
 
-    const approval = within(nav).getByRole("link", { name: new RegExp(`^Approval ${releaseLabel(LATEST_RELEASE).replace(".", "\\.")}$`) });
+    const approval = within(nav).getByRole("link", { name: "Approval New" });
     expect(approval).toHaveAttribute("href", "/components/approval-step");
     expect(approval).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getAllByText("New", { selector: "span" })).toHaveLength(available.length);
 
-    const upcoming = patterns.filter((p) => !isAvailable(p.slug));
-    expect(upcoming).toHaveLength(patterns.length - available.length);
-    for (const p of upcoming) {
-      const link = within(nav).getByRole("link", { name: `${displayName(p)} Upcoming` });
+    for (const p of patterns.filter((p) => !isAvailable(p.slug))) {
+      const link = within(nav).getByRole("link", { name: displayName(p) });
       expect(link).toHaveAttribute("href", `/components/${p.slug}`);
       expect(link).not.toHaveAttribute("aria-current");
     }
-    expect(within(nav).getAllByText("Upcoming", { selector: "span" })).toHaveLength(upcoming.length);
+    expect(within(nav).queryByText("Upcoming")).toBeNull();
+    expect(within(nav).queryByText("Available now")).toBeNull();
 
     for (const p of planned) {
       const label = within(nav).getByText(p.title, { exact: false, selector: "li" });
@@ -45,8 +45,8 @@ describe("Patterns rail", () => {
   it("marks the upcoming page that is open", () => {
     path = "/components/tool-timeline";
     render(<Rail />);
-    expect(screen.getByRole("link", { name: "Tool timeline Upcoming" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: /^Approval / })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Tool timeline" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Approval New" })).not.toHaveAttribute("aria-current");
   });
 
   it("reads the version tag from LATEST_RELEASE", () => {

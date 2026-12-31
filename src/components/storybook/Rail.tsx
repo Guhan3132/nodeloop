@@ -7,19 +7,18 @@ import { useId, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/cn";
 import { REPO_URL } from "@/lib/site";
-import { displayName, railGroups, releaseLabel } from "./names";
+import { categoryGroups, displayName, railGroups } from "./names";
 import { TAG_STYLE, tagBase } from "./styles";
 
 const tag = cn("ml-auto", tagBase);
 
 /**
- * The Patterns rail: Available now, Upcoming (by category) and Planned, all from the registry.
+ * The Patterns rail: every built pattern under its category, the released ones marked New, then Planned.
  * Planned items have no page yet, so they are plain text. Below lg it is a top bar and the list folds behind a button.
  */
 export function Rail() {
   const path = usePathname();
   const groups = railGroups();
-  const version = releaseLabel();
   const [open, setOpen] = useState(false);
   const listId = useId();
 
@@ -30,7 +29,7 @@ export function Rail() {
     setOpen(false);
   }
 
-  const item = (slug: string, name: string, status: "available" | "upcoming") => {
+  const item = (slug: string, name: string, released: boolean) => {
     const href = `/components/${slug}`;
     const current = path === href;
     return (
@@ -40,11 +39,16 @@ export function Rail() {
           aria-current={current ? "page" : undefined}
           className={cn(
             "flex min-h-[30px] items-center gap-1.5 rounded-lg px-2.5 text-[13.5px] pointer-coarse:min-h-11",
-            current ? "bg-muted font-semibold text-foreground" : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
+            current ? "bg-muted font-semibold text-foreground" : released ? "font-semibold text-foreground hover:bg-muted/60" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
           )}
         >
-          {name}{" "}
-          <span className={cn(tag, TAG_STYLE[status])}>{status === "available" ? version : "Upcoming"}</span>
+          {name}
+          {released && (
+            <>
+              {" "}
+              <span className={cn(tag, TAG_STYLE.new)}>New</span>
+            </>
+          )}
         </Link>
       </li>
     );
@@ -62,7 +66,6 @@ export function Rail() {
           <Logo size={24} />
           Nodeloop
         </Link>
-        <span className="hidden rounded-md border border-border px-1.5 py-px font-mono text-[11px] text-muted-foreground min-[400px]:inline lg:ml-auto">{version}</span>
         <button
           type="button"
           aria-expanded={open}
@@ -88,20 +91,14 @@ export function Rail() {
       >
         <div className="hidden border-t border-dashed border-border lg:block" />
 
-        <h2 className="mx-2.5 mb-1.5 mt-4 text-xs font-normal text-muted-foreground">Available now</h2>
-        <ul>{groups.available.map((p) => item(p.slug, displayName(p), "available"))}</ul>
-
-        <h2 className="mx-2.5 mb-1.5 mt-5 text-xs font-normal text-muted-foreground">
-          Upcoming <span className="text-[11px]">· built, in preview</span>
-        </h2>
-        {groups.upcoming.map((g) => (
+        {categoryGroups().map((g, i) => (
           <div key={g.category}>
-            <h3 className="mx-2.5 mb-0.5 mt-2.5 text-[11.5px] font-normal text-muted-foreground">{g.category}</h3>
-            <ul>{g.items.map((p) => item(p.slug, displayName(p), "upcoming"))}</ul>
+            <h2 className={cn("mx-2.5 mb-1.5 text-xs font-semibold text-foreground", i === 0 ? "mt-4" : "mt-[22px]")}>{g.category}</h2>
+            <ul>{g.items.map((p) => item(p.slug, displayName(p), p.released))}</ul>
           </div>
         ))}
 
-        <h2 className="mx-2.5 mb-1.5 mt-5 text-xs font-normal text-muted-foreground">
+        <h2 className="mx-2.5 mb-1.5 mt-[22px] text-xs font-semibold text-foreground">
           Planned <span className="text-[11px]">· on the roadmap</span>
         </h2>
         <ul>

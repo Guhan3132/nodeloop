@@ -35,11 +35,11 @@ export function UpcomingStage({ pattern }: { pattern: Pattern }) {
           <Moon size={14} aria-hidden />
         </button>
         <div role="group" aria-label="Preview size" className={cn("inline-flex rounded-[9px] bg-muted p-0.5", off)}>
-          <button type="button" aria-pressed="true" {...disabled} className="inline-flex h-6 items-center gap-1 rounded-[7px] bg-card px-2 text-xs font-medium text-foreground shadow-sm pointer-coarse:min-h-10">
-            <Monitor size={13} aria-hidden /> Desktop
+          <button type="button" aria-pressed="true" aria-label="Desktop" {...disabled} className="inline-flex h-6 items-center gap-1 rounded-[7px] bg-card px-2 text-xs font-medium text-foreground shadow-sm pointer-coarse:min-h-10">
+            <Monitor size={14} aria-hidden />
           </button>
-          <button type="button" aria-pressed="false" {...disabled} className="inline-flex h-6 items-center gap-1 rounded-[7px] px-2 text-xs text-muted-foreground pointer-coarse:min-h-10">
-            <Smartphone size={13} aria-hidden /> Phone
+          <button type="button" aria-pressed="false" aria-label="Phone" {...disabled} className="inline-flex h-6 items-center gap-1 rounded-[7px] px-2 text-xs text-muted-foreground pointer-coarse:min-h-10">
+            <Smartphone size={14} aria-hidden />
           </button>
         </div>
         <button type="button" {...disabled} className={cn(tool, off)}>

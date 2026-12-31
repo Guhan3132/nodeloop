@@ -43,7 +43,7 @@ export function Header() {
       <header className="sticky top-0 z-30 h-16 border-b border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="relative mx-auto flex h-16 max-w-[1120px] items-center gap-7 px-4 sm:px-6">
           <Link href="/" className={`flex shrink-0 items-center gap-2 rounded-md text-[17px] font-semibold tracking-[-0.01em] ${focusRing}`}>
-            <Logo size={26} />
+            <Logo size={26} animated />
             Nodeloop
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">

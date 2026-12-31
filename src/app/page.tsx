@@ -5,7 +5,7 @@ import { CopyInstall } from "@/components/landing/CopyInstall";
 import { HeroLoop } from "@/components/landing/HeroLoop";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { ALL_PATTERNS_HREF, INSTALL_COMMAND, lead, PATTERNS_HREF, plannedPatterns, upcomingPatterns } from "@/components/landing/content";
-import { btnLg, btnSm, dark, eyebrow, focusRing, h2, outline, tagAvailable, tagPlanned, tagUpcoming } from "@/components/landing/ui";
+import { btnLg, btnSm, dark, eyebrow, focusRing, h2, outline, tagAvailable, tagNew, tagPlanned, tagUpcoming } from "@/components/landing/ui";
 import { LATEST_RELEASE } from "@/registry";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 
@@ -66,7 +66,7 @@ export default function Home() {
             href={PATTERNS_HREF}
             className={`inline-flex h-[30px] items-center gap-2 rounded-full border border-border bg-background pl-1.5 pr-3 text-[13px] hover:bg-foreground/[0.03] ${focusRing}`}
           >
-            <span className={tagAvailable}>New</span>
+            <span className={tagNew}>New</span>
             {lead.label} pattern
             <span aria-hidden className="hidden text-muted-foreground sm:inline">
               ·
@@ -98,15 +98,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Preview band: the real card over a muted helpdesk, with a dark caption bar on the bottom edge. */}
-      <section aria-labelledby="preview-title" className="border-b border-border/60 bg-muted/60 pb-8 sm:pb-16">
+      {/* Preview band: the real card in a helpdesk, with a dark caption bar under it. */}
+      <section aria-labelledby="preview-title" className="border-b border-border/60 bg-muted/60 pb-6">
         <h2 id="preview-title" className="sr-only">
           The {lead.label} card in a helpdesk
         </h2>
         <div className="relative mx-auto max-w-[1088px] px-3.5 pt-4 sm:px-6 sm:pt-10">
           <HeroLoop />
 
-          <div className="absolute -bottom-7 left-1/2 hidden w-[min(720px,calc(100%-3rem))] -translate-x-1/2 items-center gap-3.5 rounded-[14px] bg-foreground py-3 pl-4 pr-3.5 text-background shadow-[0_16px_40px_-16px_rgba(0,0,0,0.5)] sm:flex">
+          <div className="mx-auto mt-4 hidden w-[min(720px,100%)] items-center gap-3.5 rounded-[14px] bg-foreground py-3 pl-4 pr-3.5 text-background shadow-[0_16px_40px_-16px_rgba(0,0,0,0.5)] sm:flex">
             <Logo size={22} mono className="shrink-0" />
             <div className="text-[13px] leading-[1.4]">
               <p className="font-semibold">
@@ -122,7 +122,7 @@ export default function Home() {
       </section>
 
       <div className={wrap}>
-        <section aria-labelledby="does-title" className={`${section} border-t-0 sm:pt-[84px]`}>
+        <section aria-labelledby="does-title" className={`${section} border-t-0 sm:pt-[68px]`}>
           <p data-reveal className={eyebrow}>01 · What the card does</p>
           <h2 data-reveal id="does-title" className={`${h2} mt-2.5`}>
             Consent people can trust, <br className="hidden sm:inline" />

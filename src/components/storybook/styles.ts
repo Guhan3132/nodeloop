@@ -13,6 +13,8 @@ export const TAG_STYLE = {
   // Primary darkened a little, so the small tag text stays above 4.5:1 on the tinted fill and on the grey selected row.
   upcoming: "bg-primary/10 text-[color-mix(in_oklab,var(--primary)_78%,black)]",
   planned: "bg-muted text-muted-foreground",
+  // The rose "New" tag from the canvas: #a51d3b on #fbe9ed is 6.4:1.
+  new: "bg-[#fbe9ed] text-[#a51d3b]",
 };
 
 export const tagBase = "shrink-0 whitespace-nowrap rounded-full px-1.5 py-px text-[10.5px] font-semibold";

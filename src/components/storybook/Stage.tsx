@@ -116,11 +116,11 @@ export function Stage({
           {dark ? <Sun size={14} aria-hidden /> : <Moon size={14} aria-hidden />}
         </button>
         <div role="group" aria-label="Preview size" className={seg}>
-          <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)} className={cn(segBtn, phone ? segOff : segOn)}>
-            <Monitor size={13} aria-hidden /> Desktop
+          <button type="button" aria-pressed={!phone} aria-label="Desktop" title="Desktop" onClick={() => setPhone(false)} className={cn(segBtn, phone ? segOff : segOn)}>
+            <Monitor size={14} aria-hidden />
           </button>
-          <button type="button" aria-pressed={phone} onClick={() => setPhone(true)} className={cn(segBtn, phone ? segOn : segOff)}>
-            <Smartphone size={13} aria-hidden /> Phone
+          <button type="button" aria-pressed={phone} aria-label="Phone" title="Phone" onClick={() => setPhone(true)} className={cn(segBtn, phone ? segOn : segOff)}>
+            <Smartphone size={14} aria-hidden />
           </button>
         </div>
         <CopyButton text={code} what={copyWhat} className={toolDark} />
