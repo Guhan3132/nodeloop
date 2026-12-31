@@ -50,7 +50,7 @@ describe("Patterns rail", () => {
   });
 
   it("reads the version tag from LATEST_RELEASE", () => {
-    expect(releaseLabel("0.9.0")).toBe("v0.9");
+    expect(releaseLabel("1.0.0")).toBe("v1.0");
     expect(releaseLabel("1.0.0")).toBe("v1.0");
   });
 });

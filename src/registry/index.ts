@@ -5,10 +5,8 @@ export type Pattern = {
   title: string;
   category: Category;
   summary: string;
-  /** The release that added it. Missing means 0.1.0. */
+  /** The release that added it. Missing means 1.0.0, the first release. */
   since?: string;
-  /** The release that last rebuilt it, for the sitemap's lastmod. Falls back to `since` until that release has a date. */
-  updated?: string;
   why: string;
   dos: string[];
   donts: string[];
@@ -17,7 +15,7 @@ export type Pattern = {
 };
 
 /** Patterns added in this release get a "New" badge. */
-export const LATEST_RELEASE = "0.9.0";
+export const LATEST_RELEASE = "1.0.0";
 
 export const categories: Category[] = ["Respond", "Trust", "Act", "Control"];
 
@@ -66,7 +64,6 @@ export const patterns: Pattern[] = [
     title: "Approval step",
     category: "Control",
     summary: "A decision card for consequential agent actions: the exact action, the evidence and the impact, a way to narrow or correct it, and a receipt that keeps consent apart from what actually ran.",
-    updated: "1.0.0",
     why: "When an agent can move money, send mail or change access, a bare Approve button is not consent: the reviewer has to see what will happen, why it is asked now and what the evidence says. People also often want to change a request rather than refuse it, so the card lets them narrow or correct it and then review the new revision. Every decision is tied to one request and revision, so a changed price or recipient asks again instead of reusing the old click. Afterwards the card shows two things separately: what the person approved, and what actually happened, including failures.",
     dos: [
       "Name the action on the button: Refund $200, not Approve",
@@ -180,7 +177,6 @@ export const patterns: Pattern[] = [
     title: "Error recovery",
     category: "Respond",
     summary: "Says what failed, what survived and what to do next, with a visible auto-retry and a way forward when retrying stops helping.",
-    since: "0.2.0",
     why: "Every agent fails: connections drop, services rate-limit, tools time out, requests get declined. A red banner that says \"Something went wrong\" leaves people guessing whether their work is gone. This pattern names the problem in plain words, lists what was kept, retries transient errors on its own with a countdown you can cancel, and after the last attempt puts the real alternative first, because a fourth retry rarely helps. Declined requests get no Retry at all.",
     dos: ["Say what happened and what was kept", "Retry transient errors automatically, with a visible countdown and a Cancel", "Lead with the alternative once retries run out", "Keep technical detail one click away"],
     donts: ["Show \"Something went wrong\" and nothing else", "Retry silently or forever", "Offer Retry on a refusal", "Throw away the partial answer"],
@@ -201,7 +197,6 @@ export const patterns: Pattern[] = [
     title: "Citations",
     category: "Trust",
     summary: "Inline numbered sources that open the exact quote, a visible flag on any claim that has none, and the reasoning steps one click away.",
-    since: "0.2.0",
     why: "A list of links at the bottom of an answer proves little: nobody knows which claim each link backs. Numbering the claims lets a reader check the one they doubt. Opening the exact quote, not just the page, makes checking a two-second job. And a claim with no source is marked as such, so the answer never looks more certain than it is. The steps that led to the answer sit folded under the sources, so the answer stays clean but the reasoning is there for anyone who wants to check it.",
     dos: ["Cite the claim, not the paragraph", "Show the exact quote the claim rests on", "Flag claims that have no source", "Keep the source list in step with the open marker", "Keep the reasoning folded by default"],
     donts: ["Pile links at the bottom with no link to claims", "Hide uncited claims", "Open a floating popover that clips or covers the text", "Cite a page that does not support the claim", "Show raw chain-of-thought dumps"],
@@ -219,7 +214,6 @@ export const patterns: Pattern[] = [
     title: "Agent memory",
     category: "Control",
     summary: "What the agent remembers about you, in plain sentences you can edit, forget, undo or switch off.",
-    since: "0.2.0",
     why: "An agent that quietly remembers feels like surveillance, and one that forgets feels broken. The answer is a memory the person can read and run: each fact is a sentence, says where it was learned, and can be fixed or forgotten, with a few seconds to undo a slip. New memories are offered with a clear yes, never saved silently, and one switch turns it all off.",
     dos: ["Write each memory as a plain sentence", "Say where each one came from", "Ask before saving something new", "Let a forget be undone for a few seconds"],
     donts: ["Save things without asking", "Hide the list in settings", "Make forgetting permanent on one click", "Remember sensitive details by default"],
@@ -238,7 +232,6 @@ export const patterns: Pattern[] = [
     title: "Human hand-off",
     category: "Control",
     summary: "Passes a chat to a person with the context attached, a real queue position, and a way out when no one is there.",
-    since: "0.2.0",
     why: "The moment an agent cannot help is the moment people are most annoyed, and making them repeat themselves doubles it. A good hand-off shows what the person will see before the user agrees, gives a real position and wait instead of an endless spinner, lets them leave or switch to email, and says up front when the team is offline. When someone joins, they already have the summary.",
     dos: ["Show what will be shared before connecting", "Give a position and a rough wait", "Offer email when the wait is long or the team is offline", "Say who joined and that they have the context"],
     donts: ["Make people repeat the problem", "Show a spinner with no wait time", "Queue people while the team is offline", "Trap them in the line with no way out"],
@@ -256,7 +249,6 @@ export const patterns: Pattern[] = [
     title: "Tool permissions",
     category: "Control",
     summary: "What the agent may do, one line per tool: allow, ask first or block, with plain-words risk and a clear way to answer a request.",
-    since: "0.3.0",
     why: "An agent with tools can send mail, move events and delete files, and people cannot judge a raw list of function names. Describing each tool in a sentence, marking what it can break, and defaulting reads to allow, changes to ask and deletes to block, gives a safe start. When the agent needs something it was not given, it asks in plain words with three answers (once, always, no), so a yes today is never a blanket yes forever.",
     dos: ["Describe each tool in one plain sentence", "Mark what it reads, changes or cannot undo", "Default reads to allow, changes to ask, deletes to block", "Offer Allow once, Always allow and Deny when the agent asks"],
     donts: ["Show raw function names with no explanation", "Make Always the only way to say yes", "Hide the list in a settings page", "Let a tool widen its own access"],
@@ -274,7 +266,6 @@ export const patterns: Pattern[] = [
     title: "Multi-agent status",
     category: "Act",
     summary: "Several agents at once, sorted by what needs you, with a one-line summary and a plain reason for every wait.",
-    since: "0.3.0",
     why: "When more than one agent is working, the question is never what each is doing but whether anything needs me. Sorting blocked and failed agents to the top, saying what each is waiting on, and keeping a one-line summary lets someone glance and move on. Only that summary is announced, so a screen reader is not interrupted by every progress tick.",
     dos: ["Float blocked and failed agents to the top", "Say what each agent is waiting on, in words", "Keep a one-line summary of the whole group", "Give failed agents Retry and running ones Stop"],
     donts: ["List agents in the order they started", "Show a spinner with no task name", "Announce every progress change", "Hide a failure inside a log"],

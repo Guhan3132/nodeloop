@@ -12,8 +12,6 @@
 
 It is meant to show how a good agent interface behaves, not only how it looks. Each pattern ships with its scenarios (for example "destructive action"), the reasoning behind it, do and don't lists, props, accessibility notes and the source. Every demo runs as a **live, scripted simulation**, so you can try it with no API key.
 
-_Formerly Looply, and before that Agentic UI._
-
 ## The patterns
 
 | Pattern | Category | What it shows |
@@ -86,7 +84,7 @@ npx shadcn@latest add @nodeloop/approval-step
 **Pin a release.** Every release is frozen, so a pinned URL never changes. Use `/r/v<version>/<name>.json`, for example:
 
 ```bash
-npx shadcn@latest add "https://nodeloop.vercel.app/r/v0.9.0/approval-step.json"
+npx shadcn@latest add "https://nodeloop.vercel.app/r/v1.0.0/approval-step.json"
 ```
 
 **Or by hand:** open the [Approval page](https://nodeloop.vercel.app/components/approval-step), use **Copy** on the preview, and paste it into `components/ui/`.

@@ -12,7 +12,7 @@ export const BRAND_CSS_VERSION = 3;
 export const BRAND_STYLE_ID = "nodeloop-brand";
 
 /**
- * The site was called Agentic UI (keys "agentic-ui:") until 0.6.0 and Looply ("looply:") until 0.9.0.
+ * Before it was named Nodeloop, the site saved settings under "agentic-ui:" and "looply:" keys.
  * Move each old setting to its "nodeloop:" key once, newest name first and without overwriting
  * anything already saved, so nobody loses their theme, brand colour or saved patterns.
  */

@@ -43,9 +43,3 @@ export function NodeloopTheme({ brand, tintNeutrals, textColor, className, style
     </div>
   );
 }
-
-/** @deprecated The Looply name (0.7.0 and 0.8.0). Renamed to NodeloopTheme in 0.9.0; kept so existing imports keep working. */
-export const LooplyTheme = NodeloopTheme;
-
-/** @deprecated The Agentic UI name (before 0.7.0). Kept so existing imports keep working. */
-export const AgenticTheme = NodeloopTheme;

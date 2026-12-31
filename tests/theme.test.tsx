@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AgenticTheme, LooplyTheme, NodeloopTheme, contrast, deriveTheme, parseColor, parseHex, themeCss, toHex, wcagLevel } from "@/theme/nodeloop-theme";
+import { NodeloopTheme, contrast, deriveTheme, parseColor, parseHex, themeCss, toHex, wcagLevel } from "@/theme/nodeloop-theme";
 import { sampleThemes } from "@/theme/samples";
 
 const DARK_CARD = parseHex("#1e1e21")!;
@@ -174,10 +174,5 @@ describe("themeCss and NodeloopTheme", () => {
     );
     expect(container.querySelector("style")).toBeNull();
     expect(container).toHaveTextContent("inside");
-  });
-
-  it("keeps AgenticTheme and LooplyTheme as aliases, so code written under the old names still works", () => {
-    expect(AgenticTheme).toBe(NodeloopTheme);
-    expect(LooplyTheme).toBe(NodeloopTheme);
   });
 });
