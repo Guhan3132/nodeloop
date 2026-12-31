@@ -57,7 +57,7 @@ export function Rail() {
     // these pages, so the offset is 0 (it used to be top-16 with 100dvh - 4rem, which left an empty band above).
     // Below lg: a sticky top bar; the menu opens under it and scrolls on its own.
     <aside className="sticky top-0 z-30 border-b border-border bg-background lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:border-b-0 lg:border-r">
-      <div className="flex min-h-14 items-center gap-3 px-4 sm:px-5 lg:min-h-0 lg:px-[18px] lg:pb-4 lg:pt-5">
+      <div className="flex min-h-14 items-center gap-3 px-4 sm:px-5 lg:min-h-0 lg:px-[18px] lg:pb-4 lg:pt-3">
         <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <Logo size={24} />
           Nodeloop

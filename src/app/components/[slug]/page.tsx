@@ -50,7 +50,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
 function Header({ pattern, released }: { pattern: Pattern; released: boolean }) {
   return (
-    <div className="px-5 pt-6 sm:px-10">
+    <div className="px-5 pt-6 sm:px-10 lg:pt-4">
       <nav aria-label="Breadcrumb">
         <p className="mb-2 font-mono text-xs text-muted-foreground">
           {pattern.category} / <span aria-current="page">{displayName(pattern)}</span>
