@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo } from "@/components/Logo";
 import { CHANGELOG_HREF, PATTERNS_HREF } from "@/components/landing/content";
 import { focusRing } from "@/components/landing/ui";
 import { REPO_URL } from "@/lib/site";
@@ -28,10 +27,6 @@ export function Footer() {
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-5 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
-          <Link href="/" className={`flex items-center gap-2 rounded font-semibold text-foreground ${focusRing}`}>
-            <Logo size={20} mono />
-            Nodeloop
-          </Link>
           <span>© 2026 · MIT · No cookies, anonymous page views only</span>
         </div>
         <nav aria-label="Footer">
