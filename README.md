@@ -1,18 +1,24 @@
 # Nodeloop
 
+**Agents that ask before they act.** Nodeloop is an open-source React approval card for AI agent actions that move money, send messages or change access: the exact action, the evidence, a way to narrow it, and a receipt of what really ran. shadcn-ready, MIT.
+
+[![Live demo](https://img.shields.io/badge/live_demo-nodeloop.vercel.app-black)](https://nodeloop.vercel.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![shadcn registry](https://img.shields.io/badge/shadcn-registry-black)](https://nodeloop.vercel.app/get-started)
+
+[![Nodeloop: agents that ask before they act](https://nodeloop.vercel.app/social-preview)](https://nodeloop.vercel.app)
+
+**[Live demo](https://nodeloop.vercel.app)** · **[Approval](https://nodeloop.vercel.app/components/approval-step)** · **[Get started](https://nodeloop.vercel.app/get-started)** · **[Guide: UX patterns for AI agents](https://nodeloop.vercel.app/guides/agent-ui-patterns)**
+
+It is meant to show how a good agent interface behaves, not only how it looks. Each pattern ships with its scenarios (for example "destructive action"), the reasoning behind it, do and don't lists, props, accessibility notes and the source. Every demo runs as a **live, scripted simulation**, so you can try it with no API key.
+
 _Formerly Looply, and before that Agentic UI._
-
-React components for the screens of an AI agent: streaming, trust, approval, planning, chat and input. Every pattern runs as a **live, scripted simulation**, so you can click it, break it and copy it, with no API key.
-
-**Live demo: [nodeloop.vercel.app](https://nodeloop.vercel.app)**
-
-It is meant to show how a good agent interface behaves, not only how it looks. Each pattern ships with its scenarios (for example "fails mid-stream" or "destructive action"), the reasoning behind it, do and don't lists, props, accessibility notes and the source.
 
 ## The patterns
 
 | Pattern | Category | What it shows |
 | --- | --- | --- |
-| Approval step | Control | A decision card for consequential agent actions: evidence, steering, and a receipt that keeps consent apart from the outcome |
+| [Approval](https://nodeloop.vercel.app/components/approval-step) | Control | A decision card for consequential agent actions: evidence, steering, and a receipt that keeps consent apart from the outcome |
 
 **Upcoming.** Twelve more patterns are built and in review: streaming, chat, error recovery, confidence, citations, tool timeline, plan, multi-agent status, prompt composer, memory, hand-off and tool permissions. The site shows each one as upcoming; their code and install open when they are released. Until then only Approval is in the registry.
 

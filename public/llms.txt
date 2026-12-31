@@ -1,13 +1,13 @@
 # Nodeloop
 
-> Open-source React UI patterns (MIT) for AI agents that act. The first release ships one pattern, Approval: a decision card that shows the exact action, the evidence and the impact, lets people narrow or correct it, and keeps what they approved apart from what actually ran. More patterns (streaming, tool timeline, plan, citations and others) are upcoming: they can be previewed in the Storybook but are not released yet. Built with React and Tailwind, installable with the shadcn CLI.
+> Open-source React UI patterns (MIT) for AI agents that act. The first release ships one pattern, Approval: a decision card that shows the exact action, the evidence and the impact, lets people narrow or correct it, and keeps what they approved apart from what actually ran. More patterns (streaming, tool timeline, plan, citations and others) are upcoming: they are listed on the Patterns pages but have no code or install yet. Built with React and Tailwind, installable with the shadcn CLI.
 
 Source: https://github.com/Guhan3132/nodeloop
 
 ## Patterns
 
 - [Home](https://nodeloop.vercel.app/): what Nodeloop is, with a live Approval card
-- [Storybook: Approval](https://nodeloop.vercel.app/components/approval-step): the released pattern, its states, guidance, props and code
+- [Patterns: Approval](https://nodeloop.vercel.app/components/approval-step): the released pattern, its states, guidance, props and code
 - [Guide: UX patterns for AI agents](https://nodeloop.vercel.app/guides/agent-ui-patterns): how to choose a pattern for each agent job
 - [Get started](https://nodeloop.vercel.app/get-started): install and use the components
 - [Customising components](https://nodeloop.vercel.app/customize): theming and changes
@@ -17,6 +17,6 @@ Source: https://github.com/Guhan3132/nodeloop
 
 ## Component pages
 
-Released patterns have a live demo, the source code and usage notes. Upcoming patterns show a preview and what they will do.
+Released patterns have a live demo, the source code and usage notes. Upcoming patterns show what they will do and are not indexed until they are released.
 
 - [Full sitemap](https://nodeloop.vercel.app/sitemap.xml)

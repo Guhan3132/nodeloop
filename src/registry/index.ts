@@ -7,6 +7,8 @@ export type Pattern = {
   summary: string;
   /** The release that added it. Missing means 0.1.0. */
   since?: string;
+  /** The release that last rebuilt it, for the sitemap's lastmod. Falls back to `since` until that release has a date. */
+  updated?: string;
   why: string;
   dos: string[];
   donts: string[];
@@ -61,6 +63,7 @@ export const patterns: Pattern[] = [
   },
   {
     slug: "approval-step",
+    updated: "1.0.0",
     title: "Approval step",
     category: "Control",
     summary: "A decision card for consequential agent actions: the exact action, the evidence and the impact, a way to narrow or correct it, and a receipt that keeps consent apart from what actually ran.",

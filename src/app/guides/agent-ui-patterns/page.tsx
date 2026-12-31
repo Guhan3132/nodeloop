@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { categories, categoryInfo, patterns } from "@/registry";
+import { categories, categoryInfo, isAvailable, patterns } from "@/registry";
 import { JsonLd } from "@/components/JsonLd";
+import { PATTERNS_HREF } from "@/components/landing/content";
 import { SITE_URL } from "@/lib/site";
 
 const path = "/guides/agent-ui-patterns";
 const title = "UX patterns for AI agents: a practical guide";
-const description = "How to design the interface for an AI agent: streaming, trust, approval, planning, chat and input, with the patterns that cover each one.";
+const description =
+  "How to design the interface for an AI agent: streaming, trust, approval, planning, chat and input. Starts with Approval, the released pattern, and the ones on the way.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: path },
-  openGraph: { type: "article", title: `${title} · Nodeloop`, description, url: path },
-  twitter: { card: "summary_large_image", title: `${title} · Nodeloop`, description },
+  openGraph: { type: "article", title: `${title} · Nodeloop`, description, url: path, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: `${title} · Nodeloop`, description, images: ["/opengraph-image"] },
 };
 
 export default function AgentUiPatternsGuide() {
@@ -74,6 +76,7 @@ export default function AgentUiPatternsGuide() {
                     <Link href={`/components/${p.slug}`} className="font-medium text-foreground underline-offset-4 hover:underline">
                       {p.title}
                     </Link>
+                    {!isAvailable(p.slug) && <span className="ml-2 text-sm text-muted-foreground">(upcoming)</span>}
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
                   </li>
                 ))}
@@ -91,14 +94,15 @@ export default function AgentUiPatternsGuide() {
 
         <h2 className="mt-14 text-2xl font-semibold">Copy the patterns, then make them yours</h2>
         <p className="mt-4 leading-relaxed text-foreground/80">
-          Every pattern is open source and runs as a live demo first. Copy the prompt from a component page into your coding agent, and it
-          adds the component to your project and fits it to your theme. Read the do and don&apos;t lists before you change behaviour, because
-          most of the value is in the defaults: which action is safe, how much detail to show, and when to ask.
+          Approval is released: open source, with a live demo, a shadcn CLI command and a Copy button for the exact file it installs. The
+          patterns marked upcoming are built and in review, and each one ships the same way when it is released. Read the do and don&apos;t
+          lists before you change behaviour, because most of the value is in the defaults: which action is safe, how much detail to show, and
+          when to ask.
         </p>
 
         <p className="mt-14">
-          <Link href="/#patterns" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Browse all {patterns.length} patterns
+          <Link href={PATTERNS_HREF} className="font-medium text-foreground underline-offset-4 hover:underline">
+            Open Approval, the released pattern
           </Link>
         </p>
       </article>

@@ -78,7 +78,7 @@ export const guidance: Record<string, string[]> = {
 export const searchTitles: Record<string, string> = {
   "streaming-response": "Streaming response: streaming text UI for AI agents",
   "confidence-badge": "Confidence badge: show how sure an AI answer is",
-  "approval-step": "Approval step: human-in-the-loop UI for AI agents",
+  "approval-step": "Approval card: human-in-the-loop approval UI for AI agents",
   "tool-timeline": "Tool call timeline: show what an AI agent did",
   "plan-preview": "Plan preview: review an AI agent's plan before it runs",
   "prompt-composer": "Prompt composer: chat input for AI agents",
