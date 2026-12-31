@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { Logo } from "@/components/Logo";
+import { BuiltIn } from "@/components/landing/BuiltIn";
 import { CopyInstall } from "@/components/landing/CopyInstall";
 import { HeroLoop } from "@/components/landing/HeroLoop";
+import { SkyCta } from "@/components/landing/SkyCta";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { ALL_PATTERNS_HREF, INSTALL_COMMAND, lead, PATTERNS_HREF, plannedPatterns, upcomingPatterns } from "@/components/landing/content";
 import { btnLg, btnSm, dark, eyebrow, focusRing, h2, outline, tagAvailable, tagNew, tagPlanned, tagUpcoming } from "@/components/landing/ui";
@@ -32,13 +34,6 @@ const does = [
   { kicker: "Review", dot: "bg-danger", color: "text-danger", title: "See the evidence", body: "The exact action, the policy or source behind it, when it was checked, and what stays the same." },
   { kicker: "Refine", dot: "bg-primary", color: "text-primary-text", title: "Narrow it, don't restart", body: "Change $300 to $200 in the card. The edit becomes a new revision you review before anything runs." },
   { kicker: "Verify", dot: "bg-success", color: "text-success", title: "Know what really ran", body: "Approved never reads as done. The receipt keeps your decision and the real outcome side by side." },
-];
-
-const builtIn = [
-  { title: "Light and dark", body: "Every component ships both, at 4.5:1 contrast." },
-  { title: "Your brand colour", body: "One hex re-themes it; your font is kept." },
-  { title: "Accessible", body: "Keyboard, screen reader and reduced motion, tested." },
-  { title: "Copy, don't depend", body: "shadcn install into your repo. MIT." },
 ];
 
 /** Upcoming patterns shown by name in the phone list and the grid; the rest are counted. */
@@ -254,31 +249,17 @@ export default function Home() {
 
         <section aria-labelledby="built-title" className={section}>
           <p data-reveal className={eyebrow}>03 · Built in</p>
-          <h2 id="built-title" className="sr-only">
-            Built in
+          <h2 data-reveal id="built-title" className={`${h2} mt-2.5`}>
+            Built in, not bolted on.
           </h2>
-          <ul className="mt-4 grid gap-6 text-sm leading-[1.55] sm:grid-cols-2 lg:grid-cols-4">
-            {builtIn.map((b) => (
-              <li data-reveal key={b.title}>
-                <h3 className="font-semibold">{b.title}</h3>
-                <p className="mt-1 text-muted-foreground">{b.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="cta-title" className={`${section} text-center sm:py-16`}>
-          <h2 data-reveal id="cta-title" className={h2}>
-            Start with {lead.label}.
-          </h2>
-          <p data-reveal className="mx-auto mt-3 max-w-[520px] text-base text-muted-foreground">Try every state in Patterns, then copy the card into your app.</p>
-          <div data-reveal className="mt-6 grid gap-2 sm:flex sm:justify-center sm:gap-2.5">
-            <Link href={PATTERNS_HREF} className={`${btnLg} ${dark}`}>
-              Browse patterns
-            </Link>
-          </div>
+          <p data-reveal className="mt-3 max-w-[560px] text-base text-muted-foreground">
+            The parts every approval card needs, already handled in each component.
+          </p>
+          <BuiltIn />
         </section>
       </div>
+
+      <SkyCta />
       <ScrollReveal />
     </main>
   );

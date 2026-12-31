@@ -1,8 +1,8 @@
 {
   "name": "nodeloop",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Live, copyable UX patterns for AI agents: React components you can feel before you build them.",
+  "description": "Agents that ask before they act: a React approval card for AI agent actions, with more agent UI patterns upcoming.",
   "keywords": [
     "ai",
     "agent",

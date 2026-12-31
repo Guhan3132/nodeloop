@@ -101,7 +101,7 @@ function Btn({ children, onClick, primary }: { children: React.ReactNode; onClic
 }
 
 // ---------------------------------------------------------------------------
-// Activity indicator: part of this pattern (it used to be its own pattern, "activity-indicator").
+// Activity indicator: part of this pattern.
 // ---------------------------------------------------------------------------
 export type ActivityState = "running" | "done" | "failed" | "stopped";
 

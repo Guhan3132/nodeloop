@@ -3,7 +3,8 @@
 // A chat screen wired to a real model with the Vercel AI SDK, using three Nodeloop patterns:
 //   StreamingResponse for the text (with an activity line while tools run),
 //   ToolTimeline for what the agent did, and ApprovalStep for the tool that needs a yes.
-// Install the patterns first:  npx shadcn@latest add <site>/r/streaming-response.json (and tool-timeline, approval-step)
+// Only ApprovalStep is released:  npx shadcn@latest add https://nodeloop.vercel.app/r/approval-step.json
+// StreamingResponse and ToolTimeline are upcoming and not in the registry yet, so this example runs inside this repo.
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses, type UIMessage } from "ai";
 import { useState } from "react";

@@ -8,7 +8,7 @@ const shortNames: Record<string, string> = {
 
 export const displayName = (p: Pick<Pattern, "slug" | "title">) => shortNames[p.slug] ?? p.title;
 
-/** The release label: "0.9.0" reads as "v0.9", "1.0.0" as "v1.0". */
+/** The release label: "1.0.0" reads as "v1.0", "1.2.0" as "v1.2". */
 export const releaseLabel = (version: string = LATEST_RELEASE) => `v${version.split(".").slice(0, 2).join(".")}`;
 
 export type RailGroups = {

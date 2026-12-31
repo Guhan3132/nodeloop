@@ -144,7 +144,7 @@ export function Citations({ text, sources, reasoning = [], className }: Props) {
 }
 
 // ---------------------------------------------------------------------------
-// Why this answer: part of this pattern (it used to be its own pattern, "why-this-answer").
+// Why this answer: part of this pattern.
 // ---------------------------------------------------------------------------
 export type WhySource = { title: string; url: string; snippet: string };
 

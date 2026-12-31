@@ -19,13 +19,16 @@ const plexSans = IBM_Plex_Sans({
   style: ["normal", "italic"],
 });
 
-const description = "Live, copyable UX patterns for AI agents: streaming, trust, approval, planning, chat and input. React, Tailwind, shadcn-ready.";
+// The release ships one pattern, Approval, so the site-wide (and home page) text leads with it.
+const siteTitle = "Nodeloop: approval UI for AI agents";
+const description =
+  "A React approval card for AI agent actions: the exact action, the evidence, a way to narrow it, and a receipt of what ran. Open source and shadcn-ready.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Nodeloop: UX patterns for AI agents", template: "%s · Nodeloop" },
+  title: { default: siteTitle, template: "%s · Nodeloop" },
   description,
-  keywords: ["AI agent UI", "chat UI components", "shadcn", "React", "Tailwind", "human in the loop", "streaming UI"],
+  keywords: ["AI agent approval UI", "human in the loop", "approval card", "agent UI components", "React", "shadcn", "Tailwind"],
   alternates: { canonical: "/" },
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,
@@ -34,11 +37,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Nodeloop",
-    title: "Nodeloop: UX patterns for AI agents",
+    title: siteTitle,
     description,
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "Nodeloop: UX patterns for AI agents", description },
+  twitter: { card: "summary_large_image", title: siteTitle, description },
 };
 
 export default function RootLayout({
