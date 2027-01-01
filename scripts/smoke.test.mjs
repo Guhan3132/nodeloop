@@ -11,7 +11,7 @@ const base = `http://localhost:${PORT}`;
 const root = process.cwd();
 const slugs = readdirSync(join(root, "src/registry"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 // What this release ships, read from `available` in src/registry/index.ts. The other patterns are upcoming:
-// their pages load, but they are not in the registry or the sitemap.
+// their pages load and are in the sitemap (their guidance is readable), but they are not in the registry.
 const available = JSON.parse(readFileSync(join(root, "src/registry/index.ts"), "utf8").match(/export const available: string\[\] = (\[[^\]]*\])/)[1]);
 let server;
 
@@ -85,10 +85,19 @@ test("the registry is served with CORS and every item installs from its URL", as
 
 test("search and sharing files exist and list every pattern", async () => {
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const slug of available) assert.ok(sitemap.includes(`/components/${slug}<`), `${slug} in sitemap`);
+  for (const slug of slugs) assert.ok(sitemap.includes(`/components/${slug}<`), `${slug} in sitemap`);
   assert.match(await (await get("/robots.txt")).text(), /Sitemap:/);
   assert.match(await (await get("/.well-known/security.txt")).text(), /Contact:/);
   assert.equal((await get("/opengraph-image")).headers.get("content-type"), "image/png");
+});
+
+test("upcoming pattern pages are indexable and show their guidance", async () => {
+  const upcoming = slugs.find((s) => !available.includes(s));
+  if (!upcoming) return;
+  const html = await (await get(`/components/${upcoming}`)).text();
+  assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/, `${upcoming} is not noindex`);
+  assert.match(html, /\(upcoming\)/, "title says upcoming");
+  assert.match(html, /Readable now/, "guidance is shown");
 });
 
 test("an unknown page is a 404, not a crash", async () => {

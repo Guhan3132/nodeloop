@@ -82,6 +82,7 @@ export function UpcomingStage({ pattern }: { pattern: Pattern }) {
           <p className="mt-1.5 text-[13.5px] leading-normal text-muted-foreground">
             It&apos;s built and in review, but not released. In v1.0 only Approval ships. The live preview, code and install open when this pattern is released.
           </p>
+          <p className="mt-2 text-[13.5px] font-medium leading-normal text-success">The design guidance below is ready to use now.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Link
               href={`/components/${released?.slug ?? "approval-step"}`}
@@ -103,7 +104,7 @@ export function UpcomingStage({ pattern }: { pattern: Pattern }) {
   );
 }
 
-/** Where the guidance, props and code will go, as a blurred skeleton with one line of text on top. */
+/** Where the live preview, props, code and install will go, as a blurred skeleton with one line of text on top. */
 export function ArrivesAtRelease() {
   const bars = ["40%", "85%", "70%", "90%", null, "30%", "75%", "60%", "80%"];
   return (
@@ -112,7 +113,7 @@ export function ArrivesAtRelease() {
         {bars.map((w, i) => (w ? <div key={i} className="my-2.5 h-2.5 rounded-md bg-border" style={{ width: w }} /> : <div key={i} className="h-[18px]" />))}
       </div>
       <p className="z-10 place-self-center rounded-[10px] border border-border bg-card px-3.5 py-2.5 text-center text-[13px]">
-        Dos and don&apos;ts, UX guidance, props, accessibility notes and code arrive with the release.
+        The working component, its props, the code and the install command arrive with the release.
       </p>
     </div>
   );

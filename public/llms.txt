@@ -28,7 +28,7 @@ Drop `/v1.0.0` from the URL to always get the latest version.
 
 ## Component pages
 
-Released patterns have a live demo, the source code and usage notes. Upcoming patterns show what they will do and are not indexed until they are released.
+Released patterns have a live demo, the source code and usage notes. Upcoming patterns show their guidance (why it matters, UX guidance, dos and don'ts, accessibility) now; their code and install arrive when they are released.
 
 - [Full sitemap](https://nodeloop.vercel.app/sitemap.xml)
 

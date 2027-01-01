@@ -89,7 +89,7 @@ export default function AgentUiPatternsGuide() {
         <p className="mt-4 leading-relaxed text-foreground/80">
           Streaming text, status changes and background work can flood a screen reader. Announce the things that change a decision, such as
           an approval request, a failure or a finished answer, and keep routine progress quiet. Make every status a word, not only a colour,
-          and keep every control reachable from the keyboard. Approval&apos;s page lists its accessibility notes, and each upcoming pattern gets its own at release.
+          and keep every control reachable from the keyboard. Each pattern page lists its own accessibility notes.
         </p>
 
         <h2 className="mt-14 text-2xl font-semibold">Copy the patterns, then make them yours</h2>
