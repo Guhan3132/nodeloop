@@ -42,7 +42,7 @@ describe.each<Mode>(["light", "dark"])("default tokens meet the contrast rules t
 
   it("status colours read as text on the card and on their own tint", () => {
     const card = value("card", mode);
-    for (const s of ["success", "warning", "danger"]) {
+    for (const s of ["info", "success", "warning", "danger"]) {
       expect(contrast(value(s, mode), card), `${s} on card`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(value(s, mode), over(value(s, mode), 0.1, card)), `${s} on ${s}/10`).toBeGreaterThanOrEqual(4.5);
     }
@@ -67,6 +67,27 @@ describe("derived primary-text for custom brands", () => {
       if (mode === "dark") surfaces.push(["shadcn dark card", shadcnDarkCard]);
       for (const [name, bg] of surfaces) expect(contrast(text, bg), `${hex} ${mode} on ${name}`).toBeGreaterThanOrEqual(4.5);
       expect(t.report.primaryText[mode]).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+// What a project gets: primary-text is its own --primary with the lightness capped (light) or raised (dark).
+// Swept over every hue, because the brand colour can be anything.
+describe("installed primary-text follows any brand and stays readable", () => {
+  const token = tokenData.tokens.find((t) => t.name === "primary-text")!;
+  const limit = {
+    light: Number(/min\(l, ([\d.]+)\)/.exec(token.installed!.light)![1]),
+    dark: Number(/max\(l, ([\d.]+)\)/.exec(token.installed!.dark)![1]),
+  };
+  it.each<Mode>(["light", "dark"])("%s", (mode) => {
+    const card = value("card", mode);
+    // The evidence box is the hardest surface a link sits on: a status colour at 5% over the card.
+    const surfaces = [card, value("background", mode), ...["success", "warning", "danger"].map((s) => over(value(s, mode), 0.05, card))];
+    for (let h = 0; h < 360; h += 10) {
+      for (const c of [0, 0.05, 0.1, 0.15]) {
+        const text = parseColor(`oklch(${limit[mode]} ${c} ${h})`)!;
+        for (const bg of surfaces) expect(contrast(text, bg), `hue ${h}, chroma ${c}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });

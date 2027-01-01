@@ -36,8 +36,9 @@ for (const m of indexSrc.matchAll(entry)) {
 // The shadcn CLI adds only the ones a project is missing and never overwrites existing values,
 // so a project that already ran `shadcn init` keeps its own theme.
 const tokenList = JSON.parse(readFileSync(join(root, "src/lib/tokens.json"), "utf8")).tokens;
-// The site's own stylesheet comes from the same list, so the previews show exactly what installs.
-const { tokenCss, themeInlineCss } = await import(pathToFileURL(join(root, "src/theme/token-css.ts")).href);
+// The site's own stylesheet comes from the same list. A token with an `installed` value (primary-text) ships
+// that one instead, so it follows the brand colour a project already has.
+const { tokenCss, themeInlineCss, installedValue } = await import(pathToFileURL(join(root, "src/theme/token-css.ts")).href);
 writeFileSync(
   join(root, "src/app/tokens.css"),
   [
@@ -68,9 +69,12 @@ writeFileSync(
   )}\n`,
 );
 
+// The CLI maps a token to a Tailwind colour only when its value looks like a colour. A var(...) value (danger) does not,
+// so its mapping is spelled out. Without it, text-danger and bg-danger/10 do nothing in the project.
 const cssVars = {
-  light: Object.fromEntries(tokenList.map((t) => [t.name, t.light])),
-  dark: Object.fromEntries(tokenList.map((t) => [t.name, t.dark])),
+  theme: Object.fromEntries(tokenList.filter((t) => installedValue(t, "light").startsWith("var(")).map((t) => [`color-${t.name}`, `var(--${t.name})`])),
+  light: Object.fromEntries(tokenList.map((t) => [t.name, installedValue(t, "light")])),
+  dark: Object.fromEntries(tokenList.map((t) => [t.name, installedValue(t, "dark")])),
 };
 
 const index = [];

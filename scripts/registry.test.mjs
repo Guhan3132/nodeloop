@@ -107,12 +107,32 @@ test("every token in tokens.json is declared for both themes in each registry it
   }
 });
 
+test("links follow the project's own brand colour, and info is its own blue", () => {
+  for (const slug of released) {
+    const { cssVars } = JSON.parse(read(`public/r/${slug}.json`));
+    for (const mode of ["light", "dark"]) {
+      assert.match(cssVars[mode]["primary-text"], /^oklch\(from var\(--primary\) /, `${slug} ${mode}: primary-text follows --primary`);
+      assert.match(cssVars[mode].info, /^oklch\([0-9. ]+\)$/, `${slug} ${mode}: info is a fixed colour`);
+    }
+  }
+});
+
+test("a token whose value is var(...) has its Tailwind colour spelled out, since the shadcn CLI skips it", () => {
+  for (const slug of released) {
+    const { cssVars } = JSON.parse(read(`public/r/${slug}.json`));
+    for (const [name, v] of Object.entries(cssVars.light)) {
+      if (v.startsWith("var(")) assert.equal(cssVars.theme?.[`color-${name}`], `var(--${name})`, `${slug}: ${name} would have no colour classes once installed`);
+    }
+    assert.ok(cssVars.theme?.["color-danger"], `${slug}: danger is mapped`);
+  }
+});
+
 test("the tokens the components use are all in tokens.json", () => {
   const names = new Set(JSON.parse(read("src/lib/tokens.json")).tokens.map((t) => t.name));
   const used = new Set();
   for (const slug of slugs) {
     const src = read(`src/registry/${slug}/${slug}.tsx`);
-    for (const m of src.matchAll(/(?:bg|text|border|ring|outline|fill|stroke|divide|from|to|via)-(background|foreground|card|muted-foreground|muted|accent|border|input|primary-foreground|primary|ring|success|warning|danger)/g)) used.add(m[1]);
+    for (const m of src.matchAll(/(?:bg|text|border|ring|outline|fill|stroke|divide|from|to|via)-(background|foreground|card|muted-foreground|muted|accent|border|input|primary-foreground|primary-text|primary|ring|info|success|warning|danger)/g)) used.add(m[1]);
   }
   for (const u of used) assert.ok(names.has(u), `component uses token "${u}" that is not in tokens.json`);
 });
@@ -146,7 +166,7 @@ test("every sample colour has a preset with light and dark brand tokens", () => 
     const item = JSON.parse(read(`public/r/theme-${id}.json`));
     assert.equal(item.type, "registry:theme");
     assert.match(item.description, new RegExp(hex), `${id} names its brand colour`);
-    for (const mode of ["light", "dark"]) for (const k of ["primary", "primary-foreground", "ring"]) assert.ok(/^oklch\([0-9. ]+\)$/.test(item.cssVars[mode][k]), `${id} ${mode} ${k} is OKLCH`);
+    for (const mode of ["light", "dark"]) for (const k of ["primary", "primary-foreground", "primary-text", "ring"]) assert.ok(/^oklch\([0-9. ]+\)$/.test(item.cssVars[mode][k]), `${id} ${mode} ${k} is OKLCH`);
     assert.ok(index.includes(`theme-${id}`), `theme-${id} in registry.json`);
   }
 });
