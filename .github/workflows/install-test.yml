@@ -22,11 +22,12 @@ jobs:
       - name: shadcn init
         working-directory: consumer
         run: npx --yes shadcn@latest init -d -y
+      # ?source=ci keeps this test out of the install count (src/lib/installs.ts).
       - name: Add every pattern from the live registry
         working-directory: consumer
         run: |
           for s in $(curl -fsS https://nodeloop.vercel.app/r/registry.json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).items.map(i=>i.name).join(" ")))'); do
-            npx --yes shadcn@latest add "https://nodeloop.vercel.app/r/$s.json" -y -o
+            npx --yes shadcn@latest add "https://nodeloop.vercel.app/r/$s.json?source=ci" -y -o
           done
       - name: Type-check
         working-directory: consumer

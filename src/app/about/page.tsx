@@ -87,8 +87,9 @@ export default function About() {
 
         <H2>Privacy</H2>
         <p className="mt-4 text-muted-foreground">
-          The site uses anonymous page-view analytics from Vercel. There are no cookies, no accounts and no tracking of individuals. Saved
-          patterns stay in your browser.
+          The site uses anonymous page-view analytics from Vercel. When you install a component with the shadcn command, we count it in Umami
+          by component name and file path only. Your IP address is used briefly in memory to skip repeat downloads, and is never saved or
+          sent to Umami. There are no cookies, no accounts and no tracking of individuals. Saved patterns stay in your browser.
         </p>
 
         <H2>Contribute</H2>
