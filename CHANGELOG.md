@@ -2,7 +2,7 @@
 
 Nodeloop follows [semantic versioning](https://semver.org). 1.0.0 is the first release; every change after it is recorded here.
 
-## 1.0.0 (2026-12-31)
+## 1.0.0 (2027-01-01)
 
 The first stable release. It ships one pattern, **Approval** (`approval-step`, exported as `ApprovalStep`): a decision card for agent actions that move money, send messages or change access.
 

@@ -64,4 +64,4 @@ Then open [localhost:3000](http://localhost:3000).
 - [Contributing](./CONTRIBUTING.md): scripts, project structure and adding a pattern
 - [Security](./SECURITY.md)
 
-[MIT licensed](./LICENSE)
+[MIT licensed](./LICENSE), except the city photo in `public/landing`, which is licensed separately.

@@ -330,17 +330,3 @@ button:disabled {
 @keyframes bn-l3 { 0%, 40% { opacity: 0; transform: translateY(4px); } 44%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes bn-l4 { 0%, 52% { opacity: 0; transform: translateY(4px); } 56%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes bn-badge { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
-
-/* Landing CTA sky (SkyCta.tsx): clouds drift slowly and petals fall. */
-@media (prefers-reduced-motion: no-preference) {
-  .sky-drift-a { animation: sky-drift-a 18s ease-in-out infinite alternate; }
-  .sky-drift-b { animation: sky-drift-b 22s ease-in-out infinite alternate; }
-  .sky-petal { animation: sky-petal 9s linear infinite; }
-}
-@keyframes sky-drift-a { to { transform: translateX(-36px); } }
-@keyframes sky-drift-b { to { transform: translateX(28px); } }
-@keyframes sky-petal {
-  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
-  10% { opacity: 0.95; }
-  100% { transform: translate(-260px, 140px) rotate(320deg); opacity: 0; }
-}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { CHANGELOG_HREF, INSTALL_COMMAND, PATTERNS_HREF } from "@/components/landing/content";
-import { btnSm, dark, focusRing } from "@/components/landing/ui";
+import { focusRing } from "@/components/landing/ui";
 import { REPO_URL } from "@/lib/site";
 
 type FooterLink = { href: string; label: string; external?: boolean };
@@ -33,14 +33,14 @@ const columns: { title: string; links: FooterLink[] }[] = [
 
 const linkClass = `-mx-1 inline-flex min-h-11 items-center rounded px-1 text-[13.5px] text-[#3a3a40] hover:text-foreground sm:min-h-7 ${focusRing}`;
 
-/** Site footer, as on canvas board 13: brand, two link columns and release notes, then a fine print row. Hidden on the playground. */
+/** Site footer, as on canvas board 13: brand and two link columns, then a fine print row. Hidden on the playground. */
 export function Footer() {
   const pathname = usePathname();
   if (pathname === "/playground") return null;
 
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 pb-10 pt-12 sm:grid-cols-2 sm:px-10 lg:grid-cols-[1.3fr_1fr_1fr_1.6fr] lg:px-14">
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 pb-10 pt-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-10 lg:px-14">
         <div>
           <p className="flex items-center gap-2.5 text-base font-semibold tracking-[-0.01em]">
             <Logo size={24} className="shrink-0" />
@@ -70,18 +70,6 @@ export function Footer() {
           </nav>
         ))}
 
-        <div>
-          <h2 className="text-xs font-semibold">Get release notes</h2>
-          <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">Hear when a new pattern ships. Watch releases on GitHub or follow the feed.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a href={`${REPO_URL}/releases`} className={`${btnSm} ${dark} sm:h-10 sm:px-4 sm:text-sm`}>
-              Watch releases
-            </a>
-            <a href={`${REPO_URL}/releases.atom`} className={`${btnSm} border-border bg-background text-foreground hover:bg-foreground/5 sm:h-10 sm:px-4 sm:text-sm`}>
-              RSS feed
-            </a>
-          </div>
-        </div>
       </div>
 
       <div className="border-t border-dashed border-border">

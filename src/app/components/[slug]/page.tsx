@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
-import { displayName, releaseLabel } from "@/components/storybook/names";
+import { displayName, firstAvailable, releaseLabel } from "@/components/storybook/names";
 import { A11yList, DosDonts, InPractice, PropsTable, Section, SituationTable, Usage, prose } from "@/components/storybook/Sections";
 import { TAG_STYLE, tagBase } from "@/components/storybook/styles";
 import { ArrivesAtRelease, UpcomingStage } from "@/components/storybook/Upcoming";
@@ -23,15 +23,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!p) return {};
   const url = `/components/${p.slug}`;
   const released = isAvailable(p.slug);
-  const title = released ? (searchTitles[p.slug] ?? p.title) : `${displayName(p)} (upcoming)`;
+  const name = searchTitles[p.slug] ?? p.title;
+  // Upcoming pages are indexed too: their guidance is readable now, and the title and description say they are not released yet.
+  const title = released ? name : `${name} (upcoming)`;
+  const lead = firstAvailable();
+  // "Upcoming" goes first, since search results cut long descriptions at the end.
+  const description = released ? p.summary : `Upcoming; design guidance ready now, ${lead ? displayName(lead) : "Approval"} is released. ${p.summary}`;
   return {
     title,
-    description: p.summary,
+    description,
     alternates: { canonical: url },
-    // Upcoming pages have no code or install yet, so they stay out of search until they ship.
-    robots: released ? undefined : { index: false },
-    openGraph: { type: "article", title: `${title} · Nodeloop`, description: p.summary, url },
-    twitter: { card: "summary_large_image", title: `${title} · Nodeloop`, description: p.summary },
+    openGraph: { type: "article", title: `${title} · Nodeloop`, description, url },
+    twitter: { card: "summary_large_image", title: `${title} · Nodeloop`, description },
   };
 }
 
@@ -162,28 +165,58 @@ function Released({ pattern }: { pattern: Pattern }) {
 }
 
 function Upcoming({ pattern }: { pattern: Pattern }) {
+  const { slug } = pattern;
+  const paragraphs = guidance[slug] ?? [];
+  const now = <span className={cn(tagBase, TAG_STYLE.available)}>Readable now</span>;
+  let n = 0;
   return (
     <main className="pb-16">
+      <JsonLd
+        data={[
+          {
+            "@type": "TechArticle",
+            headline: `${pattern.title} (upcoming)`,
+            description: pattern.summary,
+            url: `${SITE_URL}/components/${slug}`,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            articleSection: pattern.category,
+            author: { "@type": "Organization", name: "Nodeloop", url: SITE_URL },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Patterns", item: SITE_URL },
+              { "@type": "ListItem", position: 2, name: pattern.category },
+              { "@type": "ListItem", position: 3, name: pattern.title, item: `${SITE_URL}/components/${slug}` },
+            ],
+          },
+        ]}
+      />
       <Header pattern={pattern} released={false} />
       <section aria-label="Preview" className="px-5 pb-8 pt-5 sm:px-10">
         <UpcomingStage pattern={pattern} />
       </section>
-      <Section n={1} title="What it will do">
-        <div className="grid items-start gap-6 md:grid-cols-2">
-          <p className={prose}>{pattern.why}</p>
-          <ul className="text-[13.5px]">
-            {pattern.dos.slice(0, 3).map((d) => (
-              <li key={d} className="flex gap-2 border-b border-border/60 py-[7px] last:border-0">
-                <span aria-hidden className="w-3.5 shrink-0 text-primary-text">
-                  →
-                </span>
-                <span>{d}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <Section n={++n} title="Why it matters" aside={now}>
+        <p className={prose}>{pattern.why}</p>
       </Section>
-      <Section n={2} title="Guidance, props and code" aside={<span className={cn(tagBase, TAG_STYLE.upcoming)}>At release</span>}>
+      {paragraphs.length > 0 && (
+        <Section n={++n} id="guidance" title="UX guidance" aside={now}>
+          <div className={prose}>
+            {paragraphs.map((p) => (
+              <p key={p.slice(0, 40)} className="mb-2.5">
+                {p}
+              </p>
+            ))}
+          </div>
+        </Section>
+      )}
+      <Section n={++n} title="Dos and don'ts" aside={now}>
+        <DosDonts pattern={pattern} />
+      </Section>
+      <Section n={++n} title="Accessibility" aside={now}>
+        <A11yList items={pattern.a11y} />
+      </Section>
+      <Section n={++n} title="Live preview, props, code and install" aside={<span className={cn(tagBase, TAG_STYLE.upcoming)}>At release</span>}>
         <ArrivesAtRelease />
       </Section>
     </main>
