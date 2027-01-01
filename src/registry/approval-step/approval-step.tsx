@@ -130,6 +130,9 @@ export type ApprovalExecution = {
   undo?: string;
 };
 
+/** How a button looks. Its place never changes: the main action is always last. */
+export type ApprovalButtonVariant = "primary" | "danger" | "danger-outline" | "outline";
+
 export type ApprovalSubmit = { requestId: string; revision: number; selected?: string[]; scope?: string };
 export type ApprovalRevision = { requestId: string; revision: number; values: Record<string, string>; note: string };
 
@@ -178,6 +181,8 @@ type Props = {
   defaultEditing?: boolean;
   /** Draft values the editor opens with when `defaultEditing` is set, such as { amount: "200.00" }. */
   defaultDrafts?: Record<string, string>;
+  /** Change how the action and Reject look. By default a risky action is solid red, any other is the brand colour, and Reject has a red outline. */
+  buttons?: { approve?: ApprovalButtonVariant; reject?: ApprovalButtonVariant };
   className?: string;
 };
 
@@ -200,8 +205,11 @@ let pageHydrated = false;
 const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const primary = cn(btn, "bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground");
 const secondary = cn(btn, "border border-border bg-background text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50");
+/** Solid red, for a risky main action. text-background is light on the light theme's red and dark on the dark theme's. */
+const danger = cn(btn, "bg-danger text-background hover:bg-danger/90");
 /** Reject: an outlined button in the danger colour. Its own string, because cn() does not merge away secondary's text colour. */
 const negative = cn(btn, "border border-danger/60 bg-background text-danger hover:bg-danger/5");
+const VARIANT: Record<ApprovalButtonVariant, string> = { primary, danger, "danger-outline": negative, outline: secondary };
 const link = "inline-flex min-h-7 items-center rounded px-1 text-sm text-primary-text underline decoration-1 underline-offset-4 hover:decoration-2 pointer-coarse:min-h-11";
 
 function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"; children: ReactNode }) {
@@ -213,6 +221,21 @@ function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"
     info: "bg-info/10 text-info",
   }[tone];
   return <span className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium", style)}>{children}</span>;
+}
+
+/** `off` is aria-disabled, not disabled: an action waiting on a tick stays reachable, so keyboard users hear why. */
+function ActionButton({ onClick, off, describedBy, className, children }: { onClick: () => void; off?: boolean; describedBy?: string; className: string; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-disabled={off || undefined}
+      aria-describedby={describedBy}
+      className={cn(className, "aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-muted aria-disabled:text-muted-foreground")}
+    >
+      {children}
+    </button>
+  );
 }
 
 function Section({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
@@ -260,6 +283,7 @@ export function ApprovalStep(props: Props) {
     autoFocus = false,
     defaultEditing = false,
     defaultDrafts,
+    buttons,
     className,
   } = props;
 
@@ -357,6 +381,14 @@ export function ApprovalStep(props: Props) {
     focusEditor.current = true;
     setEditing(true);
   };
+
+  // The one main action, which always sits last: asking the agent, the safer option, the way around a block, or the action.
+  const mainChoice = r.safer ?? (r.blocked ? r.alternatives?.[0] : undefined);
+  const main = r.uncertain && onClarify ? "clarify" : mainChoice ? "choice" : r.blocked ? "none" : "approve";
+  const otherChoices = [...(r.safer ? [r.safer] : []), ...(r.alternatives ?? [])].filter((a) => main !== "choice" || a !== mainChoice);
+
+  const pick = (a: ApprovalAlternative) => (a.draft ? startEdit(a.draft) : a.onSelect?.());
+  const reasonId = `${uid}-blocked`;
 
   const submitRevision = () => {
     if (!onRevise || editBlocked || !changed) return;
@@ -710,17 +742,19 @@ export function ApprovalStep(props: Props) {
           )}
           <p className="mt-2 text-[13px]">Nothing runs while the agent checks. You&apos;ll get a new revision with the answer.</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => onReject()} className={secondary}>
-              Reject
-            </button>
             {onWithdraw && (
               <button type="button" onClick={onWithdraw} className={secondary}>
                 Withdraw question
               </button>
             )}
-            <button type="button" aria-disabled="true" aria-describedby={`${uid}-wait`} className={cn(secondary, "cursor-not-allowed sm:ml-auto")}>
-              {label}
-            </button>
+            <span className="flex flex-wrap items-center gap-2 sm:ml-auto">
+              <button type="button" onClick={() => onReject()} className={VARIANT[buttons?.reject ?? "danger-outline"]}>
+                Reject
+              </button>
+              <button type="button" aria-disabled="true" aria-describedby={`${uid}-wait`} className={cn(secondary, "cursor-not-allowed")}>
+                {label}
+              </button>
+            </span>
           </div>
           <p id={`${uid}-wait`} className="mt-2 text-xs text-muted-foreground">
             {label} is unavailable until the agent answers.
@@ -753,23 +787,18 @@ export function ApprovalStep(props: Props) {
         </div>
       ) : editing ? (
         <div className="mt-4">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={submitRevision} disabled={editBlocked || !changed} className={primary}>
-              Review revised request
-            </button>
+          <div className="flex flex-wrap gap-2 sm:justify-end">
             <button type="button" onClick={() => setEditing(false)} className={secondary}>
               Discard changes
+            </button>
+            <button type="button" onClick={submitRevision} disabled={editBlocked || !changed} className={primary}>
+              Review revised request
             </button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Your changes make a new revision. You review it before anything happens.</p>
         </div>
       ) : open ? (
         <div className="mt-4 space-y-3">
-          {r.safer && (
-            <button type="button" onClick={() => (r.safer!.draft ? startEdit(r.safer!.draft) : r.safer!.onSelect?.())} className={primary}>
-              {r.safer.label}
-            </button>
-          )}
           {needsAck && !r.blocked && (
             <label className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/5 px-3 py-2">
               <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-1 size-4 accent-[var(--danger)]" />
@@ -788,17 +817,17 @@ export function ApprovalStep(props: Props) {
                 Your question for the agent
               </label>
               <textarea id={`${uid}-q`} rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-base sm:text-sm" />
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={sendQuestion} className={primary}>
-                  Send question
-                </button>
+              <div className="mt-2 flex flex-wrap gap-2 sm:justify-end">
                 <button type="button" onClick={() => setAsking(false)} className={secondary}>
                   Cancel
+                </button>
+                <button type="button" onClick={sendQuestion} className={primary}>
+                  Send question
                 </button>
               </div>
             </div>
           )}
-          {/* Changes on the left; the decision on the right, with Reject beside the action so the choice reads as a pair. */}
+          {/* Other paths on the left. On the right: Reject, then the main action, which is always last. */}
           <div className="flex flex-wrap items-center gap-2">
             {onRevise && editable.length > 0 && (
               <button ref={editRef} type="button" onClick={() => startEdit()} className={secondary}>
@@ -810,46 +839,45 @@ export function ApprovalStep(props: Props) {
                 {routeLabel}
               </button>
             )}
+            {otherChoices.map((a) => (
+              <ActionButton key={a.label} onClick={() => pick(a)} describedBy={r.blocked ? reasonId : undefined} className={secondary}>
+                {a.label}
+              </ActionButton>
+            ))}
+            {!r.blocked && main !== "approve" && (
+              <ActionButton onClick={approve} off={!canApprove} describedBy={approveBlockedReason ? reasonId : undefined} className={VARIANT[buttons?.approve ?? "outline"]}>
+                {label}
+              </ActionButton>
+            )}
             {onDefer && decision === "pending" && (
               <button type="button" onClick={onDefer} className={link}>
                 {deferLabel}
               </button>
             )}
             <span className="flex flex-wrap items-center gap-2 sm:ml-auto">
-              <button ref={safeRef} type="button" onClick={() => onReject()} className={negative}>
+              <button ref={safeRef} type="button" onClick={() => onReject()} className={VARIANT[buttons?.reject ?? "danger-outline"]}>
                 {r.items ? "Don't do any" : "Reject"}
               </button>
-              {/* A blocked action isn't shown at all: only what can run is offered, and the reason line says why. */}
-              {!r.blocked && (
-                /* aria-disabled, not disabled: an action waiting on a tick stays reachable so keyboard users hear why. */
-                <button
-                  type="button"
-                  onClick={approve}
-                  aria-disabled={!canApprove || undefined}
-                  aria-describedby={approveBlockedReason ? `${uid}-blocked` : undefined}
-                  className={cn(
-                    r.safer || needsAck ? cn(secondary, "border-danger/50 text-danger") : r.uncertain ? secondary : primary,
-                    "aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-muted aria-disabled:text-muted-foreground",
-                  )}
-                >
-                  {label}
-                </button>
+              {main === "choice" && mainChoice && (
+                <ActionButton onClick={() => pick(mainChoice)} describedBy={r.blocked ? reasonId : undefined} className={primary}>
+                  {mainChoice.label}
+                </ActionButton>
               )}
-              {r.alternatives?.map((a) => (
-                <button
-                  key={a.label}
-                  type="button"
-                  onClick={() => (a.draft ? startEdit(a.draft) : a.onSelect?.())}
-                  aria-describedby={r.blocked ? `${uid}-blocked` : undefined}
-                  className={r.blocked ? primary : secondary}
-                >
-                  {a.label}
-                </button>
-              ))}
-              {r.uncertain && onClarify && !asking && (
+              {main === "clarify" && !asking && (
                 <button type="button" onClick={() => setAsking(true)} className={primary}>
                   {clarifyLabel}
                 </button>
+              )}
+              {/* A blocked action isn't shown at all: only what can run is offered, and the reason line says why. */}
+              {main === "approve" && (
+                <ActionButton
+                  onClick={approve}
+                  off={!canApprove}
+                  describedBy={approveBlockedReason ? reasonId : undefined}
+                  className={VARIANT[buttons?.approve ?? (needsAck || r.risk === "high" ? "danger" : "primary")]}
+                >
+                  {label}
+                </ActionButton>
               )}
             </span>
           </div>
@@ -878,15 +906,15 @@ export function ApprovalStep(props: Props) {
       {decision === "failed" && (
         <div className="mt-4">
           <p>Your decision didn&apos;t reach the agent. Nothing has run.</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {onRetry && (
-              <button type="button" onClick={onRetry} className={primary}>
-                Try again
-              </button>
-            )}
+          <div className="mt-2 flex flex-wrap gap-2 sm:justify-end">
             {onCheck && (
               <button type="button" onClick={onCheck} className={secondary}>
                 Check status
+              </button>
+            )}
+            {onRetry && (
+              <button type="button" onClick={onRetry} className={primary}>
+                Try again
               </button>
             )}
           </div>

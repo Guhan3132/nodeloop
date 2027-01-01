@@ -37,6 +37,32 @@ describe("ApprovalStep decision controls", () => {
     expect(reject).not.toHaveClass("text-foreground");
   });
 
+  it("always puts the main action last, and makes a risky one solid red", () => {
+    const names = () => screen.getAllByRole("button").map((b) => b.textContent?.trim());
+    const trash = { label: "Move to trash", onSelect: noop };
+    const risky = refund({ actionLabel: "Delete records", risk: "high", confirm: "I checked the list" });
+    const { rerender } = render(<ApprovalStep request={risky} decision="pending" onApprove={noop} onReject={noop} />);
+    expect(names()).toEqual(["Reject", "Delete records"]);
+    expect(screen.getByRole("button", { name: "Delete records" })).toHaveClass("bg-danger", "text-background");
+
+    rerender(<ApprovalStep request={{ ...risky, safer: trash }} decision="pending" onApprove={noop} onReject={noop} />);
+    expect(names()).toEqual(["Delete records", "Reject", "Move to trash"]);
+    expect(screen.getByRole("button", { name: "Move to trash" })).toHaveClass("bg-primary");
+    expect(screen.getByRole("button", { name: "Delete records" })).not.toHaveClass("bg-danger");
+
+    rerender(<ApprovalStep request={refund({ alternatives: [{ label: "Change to $150", onSelect: noop }] })} decision="pending" onApprove={noop} onReject={noop} />);
+    expect(names()).toEqual(["Change to $150", "Reject", "Refund $200"]);
+    expect(approveBtn()).toHaveClass("bg-primary");
+  });
+
+  it("lets a project restyle the action and Reject without moving them", () => {
+    render(<ApprovalStep request={refund()} decision="pending" onApprove={noop} onReject={noop} buttons={{ approve: "danger", reject: "outline" }} />);
+    expect(approveBtn()).toHaveClass("bg-danger");
+    expect(screen.getByRole("button", { name: "Reject" })).toHaveClass("text-foreground");
+    expect(screen.getByRole("button", { name: "Reject" })).not.toHaveClass("text-danger");
+    expect(screen.getAllByRole("button").at(-1)).toBe(approveBtn());
+  });
+
   it("ignores clicks before arming and submits once per revision", async () => {
     const user = userEvent.setup();
     const onApprove = vi.fn();
