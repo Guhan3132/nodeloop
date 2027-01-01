@@ -16,9 +16,8 @@ export const BRAND_STYLE_ID = "nodeloop-brand";
  * Move each old setting to its "nodeloop:" key once, newest name first and without overwriting
  * anything already saved, so nobody loses their theme, brand colour or saved patterns.
  */
-const NAMES = [THEME_KEY, BRAND_KEY, BRAND_CSS_KEY, SAVED_KEY].map((k) => k.replace("nodeloop:", ""));
-const OLD_PREFIXES = ["looply:", "agentic-ui:"];
-const MIGRATE = `try{${JSON.stringify(NAMES)}.forEach(function(k){${JSON.stringify(OLD_PREFIXES)}.forEach(function(p){var o=p+k,v=localStorage.getItem(o);if(v!==null){if(localStorage.getItem("nodeloop:"+k)===null)localStorage.setItem("nodeloop:"+k,v);localStorage.removeItem(o)}})})}catch(e){}`;
+// Written out as fixed text, not built from values: keep the names in step with the keys above.
+const MIGRATE = `try{["theme","brand","brand-css","saved"].forEach(function(k){["looply:","agentic-ui:"].forEach(function(p){var o=p+k,v=localStorage.getItem(o);if(v!==null){if(localStorage.getItem("nodeloop:"+k)===null)localStorage.setItem("nodeloop:"+k,v);localStorage.removeItem(o)}})})}catch(e){}`;
 
 /**
  * Moves any old settings over. The site is light only, so a light or dark choice saved by an earlier
