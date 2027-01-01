@@ -38,7 +38,7 @@ It works with a keyboard and screen reader, on phones, in light and dark, and wi
 
 ## Status
 
-**Approval** is available now. Twelve more patterns, including streaming, citations, plans and tool timelines, are built and in review. See them together in the [Playground](https://nodeloop.vercel.app/playground).
+**Approval** is available now. Twelve more patterns, including streaming, citations, plans and tool timelines, are built and in review. You can read the [design guidance for each one](https://nodeloop.vercel.app/components/streaming-response) now.
 
 ## Built with
 

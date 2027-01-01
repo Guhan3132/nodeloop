@@ -12,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/about`, lastModified: latest, priority: 0.6 },
     { url: `${base}/tokens`, lastModified: latest, priority: 0.7 },
     { url: `${base}/customize`, lastModified: latest, priority: 0.6 },
-    { url: `${base}/playground`, lastModified: latest, priority: 0.8 },
     { url: `${base}/guides/agent-ui-patterns`, lastModified: latest, priority: 0.8 },
     // Every pattern page: released ones with code and install, upcoming ones with their guidance readable now.
     ...patterns.map((p) =>

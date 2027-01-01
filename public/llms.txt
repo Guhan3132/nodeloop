@@ -23,7 +23,6 @@ Drop `/v1.0.0` from the URL to always get the latest version.
 - [Get started](https://nodeloop.vercel.app/get-started): install and use the components
 - [Customising components](https://nodeloop.vercel.app/customize): theming and changes
 - [Tokens and theming](https://nodeloop.vercel.app/tokens): design tokens
-- [Playground](https://nodeloop.vercel.app/playground): the full agent flow in one place
 - [About](https://nodeloop.vercel.app/about): what Nodeloop is
 
 ## Component pages

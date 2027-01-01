@@ -32,8 +32,8 @@ Node 20 or newer is required.
 
 ```
 src/
-  app/                    Pages: landing, /components/[slug] (the Patterns pages), /playground
-  components/             Site UI: header, landing, preview stage, playground
+  app/                    Pages: landing, /components/[slug] (the Patterns pages)
+  components/             Site UI: header, landing, preview stage
   lib/
     simulator/            The scripted-agent engine and event types
   registry/
@@ -41,7 +41,7 @@ src/
     usage.ts              Usage snippets and tags
     <pattern>/
       <pattern>.tsx       The component people copy
-      demo.tsx            Its scenarios and playground wiring
+      demo.tsx            Its scenarios
 scripts/
   build-registry.mjs      Turns each released component into public/r/<slug>.json
 public/r/                 Generated registry files for the shadcn CLI

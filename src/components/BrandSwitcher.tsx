@@ -120,6 +120,7 @@ export function BrandSwitcher() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [atFooter, setAtFooter] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const swatches = useRef<(HTMLButtonElement | null)[]>([]);
@@ -135,6 +136,18 @@ export function BrandSwitcher() {
     const b = getBrand();
     if (!isDefault(b)) setBrand(b);
   }, []);
+
+  // The control floats over the page, so it steps aside when the footer is on screen and would cover its text.
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer || !("IntersectionObserver" in window)) return;
+    const seen = new IntersectionObserver(([entry]) => setAtFooter(entry.isIntersecting));
+    seen.observe(footer);
+    return () => {
+      seen.disconnect();
+      setAtFooter(false);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -203,11 +216,15 @@ export function BrandSwitcher() {
     }
   };
 
-  // The playground fills the screen, so the control moves up there, clear of the composer.
-  const place = pathname === "/playground" ? "left-3 top-16" : "bottom-4 left-4";
-
   return (
-    <div ref={box} className={`fixed z-40 ${place}`}>
+    <div
+      ref={box}
+      className={cn(
+        "fixed bottom-4 left-4 z-40 transition-opacity duration-200 motion-reduce:transition-none",
+        // Faded, not removed: it comes back when someone tabs to it, so the keyboard can always reach it.
+        atFooter && !open && "pointer-events-none opacity-0 focus-within:pointer-events-auto focus-within:opacity-100",
+      )}
+    >
       <button
         ref={trigger}
         onClick={() => setOpen(!open)}
@@ -224,10 +241,7 @@ export function BrandSwitcher() {
         <div
           role="dialog"
           aria-label="Brand colour"
-          className={cn(
-            "material-pop absolute left-0 max-h-[calc(100dvh-6rem)] w-[21rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-border p-4",
-            pathname === "/playground" ? "top-full mt-2" : "bottom-full mb-2",
-          )}
+          className="material-pop absolute bottom-full left-0 mb-2 max-h-[calc(100dvh-6rem)] w-[21rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-border p-4"
         >
           <p className="text-sm font-medium text-foreground">Try your brand colour</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Every component on the site follows it. The preview shows light and dark.</p>
