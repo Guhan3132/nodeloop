@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import city from "../../../public/landing/city-cta.webp";
+import rooftop from "../../../public/landing/cta-rooftop.webp";
 import { lead, PATTERNS_HREF } from "./content";
 import { btnLg } from "./ui";
 
 /*
- * The closing call to action on a city sky, as on canvas board 13: the photo sits at 50% over a pale sky base, and a
+ * The closing call to action on a rooftop city view, as on canvas board 13: the photo sits at 50% over a pale sky base, and a
  * soft wash on the left keeps the words readable. The photo is decorative only (empty alt).
  */
 
@@ -18,12 +18,12 @@ export function SkyCta() {
       className="relative isolate overflow-hidden border-t border-border/60 bg-[#f3f7fc] sm:min-h-[380px]"
     >
       <Image
-        src={city}
+        src={rooftop}
         alt=""
         fill
         sizes="100vw"
         placeholder="blur"
-        className="-z-10 object-cover object-[50%_62%] opacity-50"
+        className="-z-10 object-cover object-[50%_72%] opacity-50"
       />
       <div
         aria-hidden
