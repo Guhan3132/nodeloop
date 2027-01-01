@@ -14,4 +14,5 @@ export const REPO_URL = "https://github.com/Guhan3132/nodeloop";
  */
 export const RELEASES: Record<string, string> = {
   "1.0.0": "2027-01-01",
+  "1.1.0": "2027-01-01",
 };

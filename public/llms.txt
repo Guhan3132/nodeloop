@@ -10,10 +10,10 @@ Everything in one file (guidance, props, usage code): https://nodeloop.vercel.ap
 Add Approval to a React project with the shadcn CLI (needs Tailwind CSS v4 and the shadcn theme tokens):
 
 ```bash
-npx shadcn@latest add "https://nodeloop.vercel.app/r/v1.0.0/approval-step.json"
+npx shadcn@latest add "https://nodeloop.vercel.app/r/v1.1.0/approval-step.json"
 ```
 
-Drop `/v1.0.0` from the URL to always get the latest version.
+Drop `/v1.1.0` from the URL to always get the latest version.
 
 ## Patterns
 
