@@ -12,7 +12,7 @@ The first stable release. It ships one pattern, **Approval** (`approval-step`, e
 - **Outcome kept apart from consent.** `execution` shows queued, running, done, partial, failed or unknown. A resolved card becomes a receipt with the decision and the real outcome side by side, and `decidedBy.kind: "policy"` marks actions no person approved
 - **More cases.** Defer, routing to another reviewer, a reviewer who may not decide, batches with items left out, one-time or timed permission scopes, and expired, withdrawn or failed submissions
 - **Accessible.** Focus moves into the card only with `autoFocus`, clicks in the first 600 ms are ignored, the approve button names the action, and each card has its own heading
-- **Theming.** `NodeloopTheme` and the colour presets restyle it from one brand colour
+- **Theming.** `NodeloopTheme` and the colour presets restyle it from one brand colour. Text actions follow the `--primary` your project already has and stay readable; info badges stay blue
 
 Install it with the shadcn CLI, pinned to this release:
 

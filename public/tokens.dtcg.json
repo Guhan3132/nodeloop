@@ -104,7 +104,7 @@
     "primary-text": {
       "$type": "color",
       "$value": "oklch(0.4882 0.2172 264.38)",
-      "$description": "Brand: Brand-coloured text, links and icons on card, background and a primary/10 tint. Passes AA on all three. Use primary for fills",
+      "$description": "Brand: Brand-coloured text, links and icons on card, background and a primary/10 tint. Passes AA on all three. Use primary for fills. When you install, it follows your own --primary",
       "$extensions": {
         "dev.nodeloop": {
           "dark": "oklch(0.7232 0.1429 265.38)"
@@ -118,6 +118,16 @@
       "$extensions": {
         "dev.nodeloop": {
           "dark": "oklch(0.5461 0.2152 262.88)"
+        }
+      }
+    },
+    "info": {
+      "$type": "color",
+      "$value": "oklch(0.4882 0.2172 264.38)",
+      "$description": "Status: Running, checking, edited. Always blue, never the brand colour",
+      "$extensions": {
+        "dev.nodeloop": {
+          "dark": "oklch(0.7232 0.1429 265.38)"
         }
       }
     },

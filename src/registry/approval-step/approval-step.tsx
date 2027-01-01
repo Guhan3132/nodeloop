@@ -200,7 +200,7 @@ let pageHydrated = false;
 const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const primary = cn(btn, "bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground");
 const secondary = cn(btn, "border border-border bg-background text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50");
-const link = "inline-flex min-h-7 items-center rounded px-1 text-sm text-primary-text underline-offset-4 hover:underline pointer-coarse:min-h-11";
+const link = "inline-flex min-h-7 items-center rounded px-1 text-sm text-primary-text underline decoration-1 underline-offset-4 hover:decoration-2 pointer-coarse:min-h-11";
 
 function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"; children: ReactNode }) {
   const style = {
@@ -208,7 +208,7 @@ function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"
     ok: "bg-success/10 text-success",
     bad: "bg-danger/10 text-danger",
     mut: "bg-muted text-foreground/80",
-    info: "bg-primary/10 text-primary-text",
+    info: "bg-info/10 text-info",
   }[tone];
   return <span className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium", style)}>{children}</span>;
 }

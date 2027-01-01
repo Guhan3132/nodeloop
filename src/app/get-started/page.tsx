@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const origin = SITE_URL;
 
 // Generated from the same token list as the registry and the site, so it is always complete and current.
-const tokens = `${tokenCss(tokenData.tokens)}
+const tokens = `${tokenCss(tokenData.tokens, { installed: true })}
 
 ${themeInlineCss(tokenData.tokens)}`;
 
