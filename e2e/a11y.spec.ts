@@ -21,7 +21,7 @@ function contrastNodes(rule: AxeResult | undefined): ContrastNode[] {
     const d = (n.any[0]?.data ?? {}) as { fgColor?: string; bgColor?: string; contrastRatio?: number; expectedContrastRatio?: string };
     return {
       target: n.target.join(" "),
-      text: n.html.replace(/<[^>]+>/g, "").trim().slice(0, 50),
+      text: n.html.split("<").map((part) => part.slice(part.indexOf(">") + 1)).join("").trim().slice(0, 50),
       fg: (d.fgColor ?? "").toLowerCase(),
       bg: (d.bgColor ?? "").toLowerCase(),
       ratio: d.contrastRatio ?? 0,
