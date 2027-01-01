@@ -200,6 +200,8 @@ let pageHydrated = false;
 const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const primary = cn(btn, "bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground");
 const secondary = cn(btn, "border border-border bg-background text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50");
+/** Reject: an outlined button in the danger colour. Its own string, because cn() does not merge away secondary's text colour. */
+const negative = cn(btn, "border border-danger/60 bg-background text-danger hover:bg-danger/5");
 const link = "inline-flex min-h-7 items-center rounded px-1 text-sm text-primary-text underline decoration-1 underline-offset-4 hover:decoration-2 pointer-coarse:min-h-11";
 
 function Chip({ tone, children }: { tone: "warn" | "ok" | "bad" | "mut" | "info"; children: ReactNode }) {
@@ -814,7 +816,7 @@ export function ApprovalStep(props: Props) {
               </button>
             )}
             <span className="flex flex-wrap items-center gap-2 sm:ml-auto">
-              <button ref={safeRef} type="button" onClick={() => onReject()} className={cn(secondary, "border-danger/60 text-danger hover:bg-danger/5")}>
+              <button ref={safeRef} type="button" onClick={() => onReject()} className={negative}>
                 {r.items ? "Don't do any" : "Reject"}
               </button>
               {/* A blocked action isn't shown at all: only what can run is offered, and the reason line says why. */}
