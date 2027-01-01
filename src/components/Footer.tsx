@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { CHANGELOG_HREF, INSTALL_COMMAND, PATTERNS_HREF } from "@/components/landing/content";
 import { focusRing } from "@/components/landing/ui";
@@ -33,11 +30,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
 
 const linkClass = `-mx-1 inline-flex min-h-11 items-center rounded px-1 text-[13.5px] text-[#3a3a40] hover:text-foreground sm:min-h-7 ${focusRing}`;
 
-/** Site footer, as on canvas board 13: brand and two link columns, then a fine print row. Hidden on the playground. */
+/** Site footer, as on canvas board 13: brand and two link columns, then a fine print row. */
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname === "/playground") return null;
-
   return (
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-[1120px] gap-10 px-5 pb-10 pt-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-10 lg:px-14">

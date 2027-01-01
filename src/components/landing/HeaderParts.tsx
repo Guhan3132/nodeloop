@@ -8,7 +8,7 @@ import { focusRing } from "./ui";
 
 export type NavLink = { href: string; label: string; external?: boolean };
 
-/** The dark announcement bar. Shown on the home page only, so full-height pages like the playground keep their size. */
+/** The dark announcement bar. Shown on the home page only. */
 export function AnnouncementGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   if (pathname !== "/") return null;

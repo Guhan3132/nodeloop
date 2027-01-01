@@ -4,7 +4,7 @@ about: Something is broken in a pattern, the site or the CLI install
 labels: bug
 ---
 
-**Where** (pattern page, playground, or `shadcn add`):
+**Where** (pattern page or `shadcn add`):
 
 **What happened**
 

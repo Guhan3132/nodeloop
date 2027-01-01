@@ -36,7 +36,7 @@ after(() => server?.kill());
 const get = (path) => fetch(base + path);
 
 test("the main pages load with the site name in the title", async () => {
-  for (const path of ["/", "/about", "/get-started", "/playground", "/tokens", "/customize"]) {
+  for (const path of ["/", "/about", "/get-started", "/tokens", "/customize"]) {
     const res = await get(path);
     assert.equal(res.status, 200, path);
     assert.match(await res.text(), /<title>[^<]*Nodeloop/, `${path} title`);
@@ -113,6 +113,13 @@ test("the pinned release for this version is served and matches the latest", asy
   const latest = await get("/r/approval-step.json");
   assert.equal(pinned.status, 200, `/r/v${version}/approval-step.json`);
   assert.equal(await pinned.text(), await latest.text());
+});
+
+test("the removed Playground page sends visitors to Approval", async () => {
+  const res = await fetch(`${base}/playground`, { redirect: "manual" });
+  assert.ok([301, 308].includes(res.status), `status ${res.status}`);
+  assert.match(res.headers.get("location") ?? "", /\/components\/approval-step$/);
+  assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/playground"), "not in the sitemap");
 });
 
 test("old pattern pages redirect to the pattern that now holds them", async () => {

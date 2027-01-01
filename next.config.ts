@@ -45,7 +45,11 @@ const nextConfig: NextConfig = {
       "interrupt-steer": "prompt-composer",
       "voice-input": "prompt-composer",
     };
-    return Object.entries(merged).map(([from, to]) => ({ source: `/components/${from}`, destination: `/components/${to}`, permanent: true }));
+    return [
+      ...Object.entries(merged).map(([from, to]) => ({ source: `/components/${from}`, destination: `/components/${to}`, permanent: true })),
+      // The Playground page was removed before 1.0.0.
+      { source: "/playground", destination: "/components/approval-step", permanent: true },
+    ];
   },
   async headers() {
     return [
