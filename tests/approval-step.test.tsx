@@ -27,10 +27,10 @@ const live = () => screen.getByRole("status");
 const approveBtn = () => screen.getByRole("button", { name: "Refund $200" });
 
 describe("ApprovalStep decision controls", () => {
-  it("puts Reject before the approve button in reading and tab order", () => {
-    render(<ApprovalStep request={refund()} decision="pending" onApprove={noop} onReject={noop} onRevise={noop} />);
+  it("puts Edit and routing first, then Reject right before the action", () => {
+    render(<ApprovalStep request={refund()} decision="pending" onApprove={noop} onReject={noop} onRevise={noop} onRoute={noop} routeLabel="Send to a manager" />);
     const names = screen.getAllByRole("button").map((b) => b.textContent?.trim());
-    expect(names.indexOf("Reject")).toBeLessThan(names.indexOf("Refund $200"));
+    expect(names).toEqual(["Edit", "Send to a manager", "Reject", "Refund $200"]);
   });
 
   it("ignores clicks before arming and submits once per revision", async () => {
@@ -57,15 +57,23 @@ describe("ApprovalStep decision controls", () => {
     expect(onApprove).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps a blocked action reachable and says why", async () => {
-    const user = userEvent.setup();
+  it("leaves a blocked action out and explains it on the way forward", async () => {
     const onApprove = vi.fn();
-    render(<ApprovalStep request={refund({ blocked: "it is above the $200 policy limit." })} decision="pending" onApprove={onApprove} onReject={noop} />);
+    render(
+      <ApprovalStep
+        request={refund({ actionLabel: "Refund $300", blocked: "it is above the $200 policy limit.", alternatives: [{ label: "Change to $200", draft: { amount: "200" } }] })}
+        decision="pending"
+        onApprove={onApprove}
+        onReject={noop}
+        onRevise={noop}
+      />,
+    );
     await pastArming();
-    expect(approveBtn()).toHaveAttribute("aria-disabled", "true");
-    expect(approveBtn()).toHaveAccessibleDescription(/above the \$200 policy limit/);
-    await user.click(approveBtn());
-    expect(onApprove).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Refund $300" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Refund \$300 can't be approved here: it is above the \$200 policy limit\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Change to $200" })).toHaveAccessibleDescription(/above the \$200 policy limit/);
+    const names = screen.getAllByRole("button").map((b) => b.textContent?.trim());
+    expect(names.slice(-2)).toEqual(["Reject", "Change to $200"]);
   });
 });
 

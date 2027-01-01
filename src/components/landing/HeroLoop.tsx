@@ -41,7 +41,7 @@ const rev1: ApprovalRequest = {
     { name: "amount", label: "Amount", value: "$300.00 USD", editable: { draft: "300.00", inputMode: "decimal" } },
     { name: "to", label: "Refund to", value: "Visa •••• 4417" },
   ],
-  evidence: [{ tone: "block", title: "Over your $200 limit", text: "Refund policy v4 §2.1: up to $200 per order.", source: "Refund policy v4", checkedAt: "10:42" }],
+  evidence: [{ tone: "block", title: "Over your $200 limit", text: "Refund policy v4, section 2.1: up to $200 per order.", source: "Refund policy v4", checkedAt: "10:42" }],
   blocked: "it is above the $200 policy limit, and approval can't override policy.",
   alternatives: [{ label: "Change to $200", draft: { amount: "200.00" } }],
 };
@@ -62,7 +62,7 @@ function revise(amount: string, revision = 2): ApprovalRequest {
       { name: "to", label: "Refund to", value: "Visa •••• 4417" },
     ],
     evidence: ok
-      ? [{ tone: "ok", title: "Within policy", text: "Refund policy v4 §2.1 · limit $200", checkedAt: "10:46" }]
+      ? [{ tone: "ok", title: "Within policy", text: "Refund policy v4, section 2.1 · limit $200", checkedAt: "10:46" }]
       : rev1.evidence,
     blocked: ok ? undefined : rev1.blocked,
     alternatives: ok ? undefined : rev1.alternatives,

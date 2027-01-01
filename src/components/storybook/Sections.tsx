@@ -122,14 +122,14 @@ export function SituationTable() {
 }
 
 /** A picture of a button: the bad and good examples are illustrations, so they hold no tab stops. */
-function FakeButton({ children, tone = "plain" }: { children: ReactNode; tone?: "plain" | "primary" | "off" }) {
+function FakeButton({ children, tone = "plain" }: { children: ReactNode; tone?: "plain" | "primary" | "negative" }) {
   return (
     <span
       className={cn(
         "inline-flex h-[30px] items-center rounded-lg border px-2.5 text-[12.5px] font-medium",
         tone === "primary" && "border-primary bg-primary text-primary-foreground",
-        tone === "off" && "border-muted bg-muted text-muted-foreground",
         tone === "plain" && "border-border bg-card text-foreground",
+        tone === "negative" && "border-danger/60 bg-card text-danger",
       )}
     >
       {children}
@@ -163,12 +163,12 @@ export function InPractice() {
           <p className="px-3.5 pt-1.5 text-[15px] font-semibold">Refund $300.00 to Dana Ortiz</p>
           <div className="mx-3.5 mt-2.5 rounded-[10px] border border-danger/25 bg-danger/5 px-3 py-2">
             <p className="font-semibold text-danger">Over your $200 limit</p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Policy v4 §2.1 · checked 10:42</p>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Policy v4, section 2.1 · checked 10:42</p>
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border/70 px-3.5 py-3">
-            <FakeButton>Reject</FakeButton>
+            <FakeButton>Edit</FakeButton>
             <span className="ml-auto" />
-            <FakeButton tone="off">Refund $300</FakeButton>
+            <FakeButton tone="negative">Reject</FakeButton>
             <FakeButton tone="primary">Change to $200</FakeButton>
           </div>
         </div>
