@@ -1,8 +1,8 @@
 {
   "name": "nodeloop",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Live, copyable UX patterns for AI agents: React components you can feel before you build them.",
+  "description": "Agents that ask before they act: a React approval card for AI agent actions, with more agent UI patterns upcoming.",
   "keywords": [
     "ai",
     "agent",
@@ -35,9 +35,11 @@
     "lint": "eslint",
     "registry:build": "node scripts/build-registry.mjs",
     "registry:release": "node scripts/release-registry.mjs",
-    "test": "node --test scripts/registry.test.mjs && vitest run",
+    "test": "vitest run && node --test scripts/registry.test.mjs",
     "prebuild": "node scripts/build-registry.mjs",
     "test:smoke": "node --test scripts/smoke.test.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "new-pattern": "node scripts/new-pattern.mjs"
   },
   "dependencies": {
@@ -52,7 +54,9 @@
   },
   "devDependencies": {
     "@ai-sdk/react": "^4.0.166",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

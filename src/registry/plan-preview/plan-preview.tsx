@@ -365,7 +365,7 @@ function StatusIcon({ status }: { status: TaskStatus }) {
   if (status === "pending") return <CircleDashed aria-hidden className={cn(cls, "text-muted-foreground/60")} />;
   // In progress: a ring with a moving arc. Under reduced motion it holds still.
   return (
-    <svg aria-hidden viewBox="0 0 16 16" className={cn(cls, "text-primary")}>
+    <svg aria-hidden viewBox="0 0 16 16" className={cn(cls, "text-primary-text")}>
       <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
       <path d="M8 1.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="origin-center animate-spin motion-reduce:animate-none" />
     </svg>

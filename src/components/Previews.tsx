@@ -23,12 +23,16 @@ const previews: Record<string, ReactNode> = {
   "confidence-badge": <ConfidenceBadge value={0.64} reason="Two sources say 5 to 7 days, one says up to 10." />,
   "approval-step": (
     <ApprovalStep
-      title="Book 8 flights"
-      description="Charges the team card on file."
-      risk="medium"
-      details={["Total: $2,376.00"]}
-      state="pending"
-      autoFocus={false}
+      request={{
+        id: "preview",
+        revision: 2,
+        title: "Refund $200.00 to Dana Ortiz",
+        actionLabel: "Refund $200",
+        risk: "medium",
+        fields: [{ name: "amount", label: "Amount", before: "$300.00", value: "$200.00" }],
+        evidence: [{ tone: "ok", title: "Within policy", text: "Limit $200 per order." }],
+      }}
+      decision="pending"
       onApprove={() => {}}
       onReject={() => {}}
     />
@@ -134,8 +138,10 @@ const sizes: Record<string, { w: number; s: number }> = {
 };
 
 
-export function Preview({ slug }: { slug: string }) {
-  const { w, s } = sizes[slug] ?? { w: 340, s: 0.82 };
+/** `zoom` scales the miniature up for larger surfaces, such as the Storybook stage of an upcoming pattern. */
+export function Preview({ slug, zoom = 1 }: { slug: string; zoom?: number }) {
+  const { w, s: base } = sizes[slug] ?? { w: 340, s: 0.82 };
+  const s = base * zoom;
   // Centred by position, not by the grid, so a wide miniature never stretches its card.
   return (
     <div aria-hidden inert className="pointer-events-none relative size-full select-none">

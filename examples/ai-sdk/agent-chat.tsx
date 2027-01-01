@@ -3,7 +3,8 @@
 // A chat screen wired to a real model with the Vercel AI SDK, using three Nodeloop patterns:
 //   StreamingResponse for the text (with an activity line while tools run),
 //   ToolTimeline for what the agent did, and ApprovalStep for the tool that needs a yes.
-// Install the patterns first:  npx shadcn@latest add <site>/r/streaming-response.json (and tool-timeline, approval-step)
+// Only ApprovalStep is released:  npx shadcn@latest add https://nodeloop.vercel.app/r/approval-step.json
+// StreamingResponse and ToolTimeline are upcoming and not in the registry yet, so this example runs inside this repo.
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses, type UIMessage } from "ai";
 import { useState } from "react";
@@ -54,13 +55,19 @@ export function AgentChat() {
 
       {approval && approval.state === "approval-requested" && (
         <ApprovalStep
-          title={`Run ${getToolName(approval)}`}
-          description="Charges the team card on file."
-          risk="medium"
-          details={[JSON.stringify(approval.input)]}
-          state="pending"
+          request={{
+            id: approval.approval.id,
+            revision: 1,
+            title: `Run ${getToolName(approval)}`,
+            actionLabel: `Run ${getToolName(approval)}`,
+            reason: "Charges the team card on file.",
+            risk: "medium",
+            // Turn raw tool input into labelled fields; the reviewer should never have to read JSON.
+            fields: Object.entries((approval.input ?? {}) as Record<string, unknown>).map(([name, value]) => ({ name, label: name, value: String(value) })),
+          }}
+          decision="pending"
           onApprove={() => addToolApprovalResponse({ id: approval.approval.id, approved: true })}
-          onReject={() => addToolApprovalResponse({ id: approval.approval.id, approved: false, reason: "The person said no" })}
+          onReject={(feedback) => addToolApprovalResponse({ id: approval.approval.id, approved: false, reason: feedback ?? "The person said no" })}
         />
       )}
 

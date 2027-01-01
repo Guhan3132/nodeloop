@@ -1,9 +1,9 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AgenticTheme, LooplyTheme, NodeloopTheme, contrast, deriveTheme, parseColor, parseHex, themeCss, toHex, wcagLevel } from "@/theme/nodeloop-theme";
+import { NodeloopTheme, contrast, deriveTheme, parseColor, parseHex, themeCss, toHex, wcagLevel } from "@/theme/nodeloop-theme";
 import { sampleThemes } from "@/theme/samples";
 
-const DARK_CARD = parseHex("#171717")!;
+const DARK_CARD = parseHex("#1e1e21")!;
 const WHITE = parseHex("#ffffff")!;
 const rgb = (css: string) => parseColor(css)!;
 const hexOf = (css: string) => toHex(rgb(css));
@@ -58,7 +58,7 @@ describe("deriveTheme", () => {
 
   it("only touches the brand tokens unless neutrals are tinted", () => {
     const plain = deriveTheme("#2563eb")!;
-    expect(Object.keys(plain.light).sort()).toEqual(["primary", "primary-foreground", "ring"]);
+    expect(Object.keys(plain.light).sort()).toEqual(["primary", "primary-foreground", "primary-text", "ring"]);
     const tinted = deriveTheme("#2563eb", { tintNeutrals: true })!;
     for (const k of ["muted", "accent", "border", "input"]) {
       expect(tinted.light).toHaveProperty(k);
@@ -73,6 +73,8 @@ describe("deriveTheme", () => {
       expect(t.report.onPrimary.dark, `${s.name} text on primary (dark)`).toBeGreaterThanOrEqual(4.5);
       expect(t.report.ring.light, `${s.name} ring (light)`).toBeGreaterThanOrEqual(3);
       expect(t.report.ring.dark, `${s.name} ring (dark)`).toBeGreaterThanOrEqual(3);
+      expect(t.report.primaryText.light, `${s.name} brand text (light)`).toBeGreaterThanOrEqual(4.5);
+      expect(t.report.primaryText.dark, `${s.name} brand text (dark)`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -89,6 +91,10 @@ describe("deriveTheme", () => {
       expect(contrast(pd, rgb(t.dark["primary-foreground"])), `${hex} on-primary dark`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(rgb(t.light.ring), WHITE), `${hex} ring light`).toBeGreaterThanOrEqual(3);
       expect(contrast(rgb(t.dark.ring), DARK_CARD), `${hex} ring dark`).toBeGreaterThanOrEqual(3);
+      expect(contrast(rgb(t.light["primary-text"]), WHITE), `${hex} brand text light`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(rgb(t.dark["primary-text"]), DARK_CARD), `${hex} brand text dark`).toBeGreaterThanOrEqual(4.5);
+      expect(t.report.primaryText.light, `${hex} brand text on tint light`).toBeGreaterThanOrEqual(4.5);
+      expect(t.report.primaryText.dark, `${hex} brand text on tint dark`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -168,10 +174,5 @@ describe("themeCss and NodeloopTheme", () => {
     );
     expect(container.querySelector("style")).toBeNull();
     expect(container).toHaveTextContent("inside");
-  });
-
-  it("keeps AgenticTheme and LooplyTheme as aliases, so code written under the old names still works", () => {
-    expect(AgenticTheme).toBe(NodeloopTheme);
-    expect(LooplyTheme).toBe(NodeloopTheme);
   });
 });

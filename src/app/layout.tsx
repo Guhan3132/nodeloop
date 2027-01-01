@@ -1,31 +1,34 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { BrandSwitcher } from "@/components/BrandSwitcher";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SiteChrome } from "@/components/SiteChrome";
 import { BRAND_SCRIPT, THEME_SCRIPT } from "@/lib/head-scripts";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// The site's one webfont. IBM Plex is not a variable font, so each weight is listed.
+// Italic is used for the accent word in headings. Code uses the system monospace (see globals.css).
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const description = "Live, copyable UX patterns for AI agents: streaming, trust, approval, planning, chat and input. React, Tailwind, shadcn-ready.";
+// The release ships one pattern, Approval, so the site-wide (and home page) text leads with it.
+const siteTitle = "Nodeloop: approval UI for AI agents";
+const description =
+  "A React approval card for AI agent actions: the exact action, the evidence, a way to narrow it, and a receipt of what ran. Open source and shadcn-ready.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Nodeloop: UX patterns for AI agents", template: "%s · Nodeloop" },
+  title: { default: siteTitle, template: "%s · Nodeloop" },
   description,
-  keywords: ["AI agent UI", "chat UI components", "shadcn", "React", "Tailwind", "human in the loop", "streaming UI"],
+  keywords: ["AI agent approval UI", "human in the loop", "approval card", "agent UI components", "React", "shadcn", "Tailwind"],
   alternates: { canonical: "/" },
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,
@@ -34,11 +37,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Nodeloop",
-    title: "Nodeloop: UX patterns for AI agents",
+    title: siteTitle,
     description,
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "Nodeloop: UX patterns for AI agents", description },
+  twitter: { card: "summary_large_image", title: siteTitle, description },
 };
 
 export default function RootLayout({
@@ -47,15 +50,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // The font variables go on <html>: Tailwind reads --font-sans at :root, so they must be defined there.
+    <html lang="en" suppressHydrationWarning className={plexSans.variable}>
       <head>
-        {/* Light or dark, before the first paint, so there is no flash of the wrong theme. */}
+        {/* Moves old saved settings to their current keys. The site itself is always light. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* Applies a saved brand colour before the first paint, so there is no flash of the default. */}
         <script dangerouslySetInnerHTML={{ __html: BRAND_SCRIPT }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className="antialiased"
       >
         <a
           href="#content"
@@ -64,11 +68,15 @@ export default function RootLayout({
           Skip to content
         </a>
         <Providers>
-          <Header />
+          <SiteChrome>
+            <Header />
+          </SiteChrome>
           <div id="content" tabIndex={-1} className="outline-none">
             {children}
           </div>
-          <Footer />
+          <SiteChrome>
+            <Footer />
+          </SiteChrome>
         </Providers>
         <BrandSwitcher />
         <Analytics />

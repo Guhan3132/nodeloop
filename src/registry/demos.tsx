@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { MergedDemo, type DemoPart } from "@/components/MergedDemo";
 import AgentMemoryDemo from "./agent-memory/demo";
-import ApprovalDemo from "./approval-step/demo";
+import { ApprovalStory } from "./approval-step/demo";
 import ChatDemo from "./chat-thread/demo";
 import FeedbackDemo from "./chat-thread/demo-feedback";
 import CitationsDemo from "./citations/demo";
@@ -25,6 +25,15 @@ const parts = (list: DemoPart[]): ComponentType =>
     return <MergedDemo parts={list} />;
   };
 
+/**
+ * Storybook previews for released patterns: a stage with state tabs and a Copy button for `code`,
+ * the same source the registry ships. Only patterns in `available` get one.
+ */
+export const stories: Record<string, ComponentType<{ code: string }>> = {
+  "approval-step": ApprovalStory,
+};
+
+/** Scripted demos of the upcoming patterns, kept for when each is released. */
 export const demos: Record<string, ComponentType> = {
   "streaming-response": parts([
     { id: "stream", label: "Streaming text", Demo: StreamingDemo },
@@ -35,7 +44,6 @@ export const demos: Record<string, ComponentType> = {
     { id: "inline", label: "Inline sources", Demo: CitationsDemo },
     { id: "reasoning", label: "Why this answer", Demo: ReasoningDemo },
   ]),
-  "approval-step": ApprovalDemo,
   "tool-timeline": ToolDemo,
   "plan-preview": parts([
     { id: "review", label: "Before: review", Demo: PlanDemo },

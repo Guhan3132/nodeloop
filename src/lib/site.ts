@@ -8,15 +8,10 @@ export const SITE_HOST = new URL(SITE_URL).host;
 
 export const REPO_URL = "https://github.com/Guhan3132/nodeloop";
 
-/** Release dates, so the sitemap reports when a page really changed instead of the build time. */
+/**
+ * Release dates, so the sitemap reports when a page really changed instead of the build time.
+ * 1.0.0 is the first release; nothing before it is recorded. Set its date to the day it goes live.
+ */
 export const RELEASES: Record<string, string> = {
-  "0.1.0": "2026-10-31",
-  "0.2.0": "2026-11-01",
-  "0.3.0": "2026-11-01",
-  "0.4.0": "2026-11-02",
-  "0.5.0": "2026-11-03",
-  "0.6.0": "2026-11-18",
-  "0.7.0": "2026-11-18",
-  "0.8.0": "2026-11-18",
-  "0.9.0": "2026-11-18",
+  "1.0.0": "2027-01-01",
 };

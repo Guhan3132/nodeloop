@@ -29,10 +29,13 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+// Vercel sets VERCEL_ENV to "preview" for every build that is not production, including the staging branch.
+// Those builds must never be indexed, so search engines only ever list the production site.
+const isPreview = process.env.VERCEL_ENV === "preview";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Patterns merged in 0.5.0: their pages move to the pattern that now holds them, and their
-  // install URLs keep serving the last version (0.4.0), so existing installs and links keep working.
+  // Old pattern pages that are now part of another pattern: their links move to the pattern that holds them.
   async redirects() {
     const merged: Record<string, string> = {
       "activity-indicator": "streaming-response",
@@ -42,14 +45,15 @@ const nextConfig: NextConfig = {
       "interrupt-steer": "prompt-composer",
       "voice-input": "prompt-composer",
     };
-    return Object.entries(merged).flatMap(([from, to]) => [
-      { source: `/components/${from}`, destination: `/components/${to}`, permanent: true },
-      { source: `/r/${from}.json`, destination: `/r/v0.4.0/${from}.json`, permanent: false },
-    ]);
+    return [
+      ...Object.entries(merged).map(([from, to]) => ({ source: `/components/${from}`, destination: `/components/${to}`, permanent: true })),
+      // The Playground page was removed before 1.0.0.
+      { source: "/playground", destination: "/components/approval-step", permanent: true },
+    ];
   },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: isPreview ? [...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" }] : securityHeaders },
       // The registry is fetched cross-origin by the shadcn CLI and by tools.
       {
         source: "/r/:path*",

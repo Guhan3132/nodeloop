@@ -2,7 +2,7 @@
 // Run `npm run build` first, then `npm run test:smoke`.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 
@@ -10,6 +10,9 @@ const PORT = 3199;
 const base = `http://localhost:${PORT}`;
 const root = process.cwd();
 const slugs = readdirSync(join(root, "src/registry"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+// What this release ships, read from `available` in src/registry/index.ts. The other patterns are upcoming:
+// their pages load and are in the sitemap (their guidance is readable), but they are not in the registry.
+const available = JSON.parse(readFileSync(join(root, "src/registry/index.ts"), "utf8").match(/export const available: string\[\] = (\[[^\]]*\])/)[1]);
 let server;
 
 async function waitForServer() {
@@ -33,15 +36,19 @@ after(() => server?.kill());
 const get = (path) => fetch(base + path);
 
 test("the main pages load with the site name in the title", async () => {
-  for (const path of ["/", "/about", "/get-started", "/playground", "/tokens", "/customize"]) {
+  for (const path of ["/", "/about", "/get-started", "/tokens", "/customize"]) {
     const res = await get(path);
     assert.equal(res.status, 200, path);
     assert.match(await res.text(), /<title>[^<]*Nodeloop/, `${path} title`);
   }
 });
 
-test("every pattern page loads, names itself and has its own social image", async () => {
-  for (const slug of slugs) {
+test("every upcoming pattern page loads", async () => {
+  for (const slug of slugs.filter((s) => !available.includes(s))) assert.equal((await get(`/components/${slug}`)).status, 200, slug);
+});
+
+test("every released pattern page loads, names itself and has its own social image", async () => {
+  for (const slug of available) {
     const res = await get(`/components/${slug}`);
     assert.equal(res.status, 200, slug);
     const html = await res.text();
@@ -65,7 +72,7 @@ test("security headers are sent", async () => {
 test("the registry is served with CORS and every item installs from its URL", async () => {
   const index = await (await get("/r/registry.json")).json();
   const patterns = index.items.filter((i) => !i.name.startsWith("theme-"));
-  assert.equal(patterns.length, slugs.length);
+  assert.deepEqual(patterns.map((i) => i.name).sort(), [...available].sort());
   assert.ok(index.items.some((i) => i.name === "theme-brand"), "theme-brand listed");
   for (const item of patterns) {
     const res = await get(`/r/${item.name}.json`);
@@ -84,6 +91,15 @@ test("search and sharing files exist and list every pattern", async () => {
   assert.equal((await get("/opengraph-image")).headers.get("content-type"), "image/png");
 });
 
+test("upcoming pattern pages are indexable and show their guidance", async () => {
+  const upcoming = slugs.find((s) => !available.includes(s));
+  if (!upcoming) return;
+  const html = await (await get(`/components/${upcoming}`)).text();
+  assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/, `${upcoming} is not noindex`);
+  assert.match(html, /\(upcoming\)/, "title says upcoming");
+  assert.match(html, /Readable now/, "guidance is shown");
+});
+
 test("an unknown page is a 404, not a crash", async () => {
   assert.equal((await get("/components/does-not-exist")).status, 404);
 });
@@ -99,11 +115,15 @@ test("the pinned release for this version is served and matches the latest", asy
   assert.equal(await pinned.text(), await latest.text());
 });
 
-test("merged patterns redirect to their new home, and their install URLs keep working", async () => {
+test("the removed Playground page sends visitors to Approval", async () => {
+  const res = await fetch(`${base}/playground`, { redirect: "manual" });
+  assert.ok([301, 308].includes(res.status), `status ${res.status}`);
+  assert.match(res.headers.get("location") ?? "", /\/components\/approval-step$/);
+  assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/playground"), "not in the sitemap");
+});
+
+test("old pattern pages redirect to the pattern that now holds them", async () => {
   const page = await fetch(`${base}/components/voice-input`, { redirect: "manual" });
   assert.ok([301, 308].includes(page.status), `page status ${page.status}`);
   assert.match(page.headers.get("location") ?? "", /\/components\/prompt-composer$/);
-  const item = await fetch(`${base}/r/task-checklist.json`);
-  assert.equal(item.status, 200, "follows to the frozen v0.4.0 file");
-  assert.equal((await item.json()).name, "task-checklist");
 });

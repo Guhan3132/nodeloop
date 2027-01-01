@@ -27,19 +27,49 @@ export default function Demo() {
   "approval-step": `"use client"
 
 import { useState } from "react"
-import { ApprovalStep } from "@/components/ui/approval-step"
+import { ApprovalStep, type ApprovalDecision, type ApprovalRequest } from "@/components/ui/approval-step"
+
+const refund: ApprovalRequest = {
+  id: "REQ-7781",
+  revision: 1,
+  title: "Refund $300.00 to Dana Ortiz",
+  actionLabel: "Refund $300",
+  reason: "Dana reported the lamp arrived broken.",
+  risk: "medium",
+  fields: [
+    { name: "amount", label: "Amount", value: "$300.00 USD", editable: { draft: "300.00" } },
+    { name: "to", label: "Refund to", value: "Visa •••• 4417" },
+  ],
+  evidence: [{ tone: "block", title: "Over your limit", text: "Policy v4, section 2.1: up to $200.", checkedAt: "10:42" }],
+  impact: ["Money leaves the store account and can't be pulled back."],
+  blocked: "it is above the $200 policy limit.",
+  alternatives: [{ label: "Change to $200", draft: { amount: "200.00" } }],
+}
 
 export default function Demo() {
-  const [state, setState] = useState<"pending" | "approved" | "rejected">("pending")
+  const [request, setRequest] = useState(refund)
+  const [decision, setDecision] = useState<ApprovalDecision>("pending")
   return (
     <ApprovalStep
-      title="Book 8 flights"
-      description="Charges the team card on file."
-      risk="medium"
-      details={["8 x LHR to LIS", "Total: $2,376.00"]}
-      state={state}
-      onApprove={() => setState("approved")}
-      onReject={() => setState("rejected")}
+      request={request}
+      decision={decision}
+      // An edit comes back as a new revision for review. Nothing runs until it is approved.
+      onRevise={({ values }) =>
+        setRequest({
+          ...request,
+          revision: request.revision + 1,
+          title: \`Refund $\${values.amount} to Dana Ortiz\`,
+          actionLabel: \`Refund $\${values.amount}\`,
+          fields: [{ name: "amount", label: "Amount", before: "$300.00", value: \`$\${values.amount}\` }],
+          blocked: undefined,
+          alternatives: undefined,
+          evidence: [{ tone: "ok", title: "Within policy", text: "Limit $200." }],
+        })
+      }
+      // Send requestId and revision to your server, and run only that exact revision.
+      onApprove={() => setDecision("approved")}
+      onReject={() => setDecision("rejected")}
+      execution={decision === "approved" ? { status: "queued" } : undefined}
     />
   )
 }`,

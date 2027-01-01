@@ -4,12 +4,18 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 const read = (p) => readFileSync(join(root, p), "utf8");
 const slugs = readdirSync(join(root, "src/registry"), { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name);
+
+// What ships: only these patterns are in the registry. The rest are built but upcoming.
+const { available } = await import(pathToFileURL(join(root, "src/registry/index.ts")).href);
+const released = slugs.filter((s) => available.includes(s));
+const upcoming = slugs.filter((s) => !available.includes(s));
 
 const indexSrc = read("src/registry/index.ts");
 const usageSrc = read("src/registry/usage.ts");
@@ -29,7 +35,7 @@ for (const slug of slugs) {
     assert.ok(indexSrc.includes(`slug: "${slug}"`), "metadata in index.ts");
     assert.ok(has(usageSrc, slug, ":\\s*`"), "usage snippet in usage.ts");
     assert.ok(has(usageSrc, slug, ":\\s*\\["), "tags in usage.ts");
-    assert.ok(has(demosSrc, slug, ":"), "demo in demos.tsx");
+    assert.ok(has(demosSrc, slug, ":"), "demo or story in demos.tsx");
     assert.ok(has(previewsSrc, slug, ":"), "gallery preview in Previews.tsx");
   });
 
@@ -42,7 +48,14 @@ for (const slug of slugs) {
     const allowed = new Set(["react", "lucide-react", "motion/react", "@/lib/cn"]);
     for (const i of imports) assert.ok(allowed.has(i), `unexpected import "${i}" (a pattern may only use react, lucide-react, motion and cn)`);
   });
+}
 
+test("available names real patterns, and Approval ships", () => {
+  for (const slug of available) assert.ok(slugs.includes(slug), `available lists "${slug}", which has no folder in src/registry`);
+  assert.ok(released.includes("approval-step"));
+});
+
+for (const slug of released) {
   test(`${slug}: registry item is complete`, () => {
     const p = join(root, `public/r/${slug}.json`);
     assert.ok(existsSync(p), "public/r file exists (run npm run registry:build)");
@@ -54,6 +67,16 @@ for (const slug of slugs) {
     for (const d of item.dependencies) assert.ok(["lucide-react", "motion"].includes(d), `dependency ${d}`);
   });
 }
+
+test("upcoming patterns are not in the registry", () => {
+  const index = JSON.parse(read("public/r/registry.json")).items.map((i) => i.name);
+  for (const slug of upcoming) {
+    assert.ok(!existsSync(join(root, `public/r/${slug}.json`)), `${slug} is upcoming but public/r/${slug}.json exists (run npm run registry:build)`);
+    assert.ok(!index.includes(slug), `${slug} is upcoming but listed in registry.json`);
+  }
+  const patternItems = index.filter((n) => !n.startsWith("theme-"));
+  assert.deepEqual(patternItems.sort(), [...released].sort(), "registry.json lists exactly the released patterns, plus themes");
+});
 
 test("metadata is filled in for every pattern", () => {
   for (const slug of slugs) {
@@ -68,7 +91,7 @@ test("a pinned release, if it exists for this version, matches the latest regist
   const { version } = JSON.parse(read("package.json"));
   const dir = join(root, `public/r/v${version}`);
   if (!existsSync(dir)) return; // not released yet: nothing is pinned
-  for (const slug of slugs) {
+  for (const slug of released) {
     const pinned = readFileSync(join(dir, `${slug}.json`), "utf8");
     const latest = readFileSync(join(root, `public/r/${slug}.json`), "utf8");
     assert.equal(pinned, latest, `${slug} changed since v${version} was frozen. Bump the version and run npm run registry:release`);
@@ -78,9 +101,29 @@ test("a pinned release, if it exists for this version, matches the latest regist
 test("every token in tokens.json is declared for both themes in each registry item", () => {
   const tokens = JSON.parse(read("src/lib/tokens.json")).tokens;
   assert.ok(tokens.length >= 14);
-  for (const slug of slugs) {
+  for (const slug of released) {
     const item = JSON.parse(read(`public/r/${slug}.json`));
     for (const t of tokens) assert.ok(item.cssVars.light[t.name] && item.cssVars.dark[t.name], `${slug}: token ${t.name} in both themes`);
+  }
+});
+
+test("links follow the project's own brand colour, and info is its own blue", () => {
+  for (const slug of released) {
+    const { cssVars } = JSON.parse(read(`public/r/${slug}.json`));
+    for (const mode of ["light", "dark"]) {
+      assert.match(cssVars[mode]["primary-text"], /^oklch\(from var\(--primary\) /, `${slug} ${mode}: primary-text follows --primary`);
+      assert.match(cssVars[mode].info, /^oklch\([0-9. ]+\)$/, `${slug} ${mode}: info is a fixed colour`);
+    }
+  }
+});
+
+test("a token whose value is var(...) has its Tailwind colour spelled out, since the shadcn CLI skips it", () => {
+  for (const slug of released) {
+    const { cssVars } = JSON.parse(read(`public/r/${slug}.json`));
+    for (const [name, v] of Object.entries(cssVars.light)) {
+      if (v.startsWith("var(")) assert.equal(cssVars.theme?.[`color-${name}`], `var(--${name})`, `${slug}: ${name} would have no colour classes once installed`);
+    }
+    assert.ok(cssVars.theme?.["color-danger"], `${slug}: danger is mapped`);
   }
 });
 
@@ -89,14 +132,14 @@ test("the tokens the components use are all in tokens.json", () => {
   const used = new Set();
   for (const slug of slugs) {
     const src = read(`src/registry/${slug}/${slug}.tsx`);
-    for (const m of src.matchAll(/(?:bg|text|border|ring|outline|fill|stroke|divide|from|to|via)-(background|foreground|card|muted-foreground|muted|accent|border|input|primary-foreground|primary|ring|success|warning|danger)/g)) used.add(m[1]);
+    for (const m of src.matchAll(/(?:bg|text|border|ring|outline|fill|stroke|divide|from|to|via)-(background|foreground|card|muted-foreground|muted|accent|border|input|primary-foreground|primary-text|primary|ring|info|success|warning|danger)/g)) used.add(m[1]);
   }
   for (const u of used) assert.ok(names.has(u), `component uses token "${u}" that is not in tokens.json`);
 });
 
 test("checksums.txt matches every registry file", () => {
   const lines = read("public/r/checksums.txt").trim().split("\n");
-  assert.ok(lines.length >= slugs.length);
+  assert.ok(lines.length >= released.length);
   for (const line of lines) {
     const [hash, name] = line.split(/\s+/);
     const actual = createHash("sha256").update(readFileSync(join(root, "public/r", name))).digest("hex");
@@ -123,7 +166,7 @@ test("every sample colour has a preset with light and dark brand tokens", () => 
     const item = JSON.parse(read(`public/r/theme-${id}.json`));
     assert.equal(item.type, "registry:theme");
     assert.match(item.description, new RegExp(hex), `${id} names its brand colour`);
-    for (const mode of ["light", "dark"]) for (const k of ["primary", "primary-foreground", "ring"]) assert.ok(/^oklch\([0-9. ]+\)$/.test(item.cssVars[mode][k]), `${id} ${mode} ${k} is OKLCH`);
+    for (const mode of ["light", "dark"]) for (const k of ["primary", "primary-foreground", "primary-text", "ring"]) assert.ok(/^oklch\([0-9. ]+\)$/.test(item.cssVars[mode][k]), `${id} ${mode} ${k} is OKLCH`);
     assert.ok(index.includes(`theme-${id}`), `theme-${id} in registry.json`);
   }
 });

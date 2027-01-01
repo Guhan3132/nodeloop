@@ -1,44 +1,52 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/logo-dark.svg">
+  <img src="./docs/logo-light.svg" alt="" width="48" height="48">
+</picture>
+
 # Nodeloop
 
-_Formerly Looply, and before that Agentic UI._
+**Agents that ask before they act.** An open-source approval card for React.
 
-React components for the screens of an AI agent: streaming, trust, approval, planning, chat and input. Every pattern runs as a **live, scripted simulation**, so you can click it, break it and copy it, with no API key.
+[Live demo](https://nodeloop.vercel.app/components/approval-step) · [Get started](https://nodeloop.vercel.app/get-started) · [Changelog](./CHANGELOG.md)
 
-**Live demo: [nodeloop.vercel.app](https://nodeloop.vercel.app)**
+[![An agent asks to refund $300 and policy blocks it. The reviewer changes it to $200, approves it, and gets a receipt of what really ran.](./docs/nodeloop-intro.gif)](https://nodeloop.vercel.app)
 
-It is meant to show how a good agent interface behaves, not only how it looks. Each pattern ships with its scenarios (for example "fails mid-stream" or "destructive action"), the reasoning behind it, do and don't lists, props, accessibility notes and the source.
+## What it is
 
-## The patterns
+AI agents can move money, send messages and change access. Nodeloop gives them a card that stops and asks a person first, then shows what really happened.
 
-| Pattern | Category | What it shows |
-| --- | --- | --- |
-| Streaming response | Respond | Text as it is written, with stop, retry, a clear failure state, and a one-line activity status with a timer |
-| Chat thread | Respond | A flat conversation: turns, references, files, hand-offs, unread marker, jump button, and feedback that asks why after a thumbs-down |
-| Error recovery | Respond | What failed, what survived, auto-retry with a countdown, and a way forward when retrying stops helping |
-| Confidence badge | Trust | How sure the agent is, with a reason and a next step |
-| Citations | Trust | Inline numbered sources that open the exact quote, a flag on uncited claims, and the reasoning one click away |
-| Tool-call timeline | Act | What the agent did, with real outcomes, including failures |
-| Plan | Act | Before the run, steps you can edit and reorder; during it, a live checklist with done, now and next |
-| Multi-agent status | Act | Several agents at once, sorted by what needs you, with a one-line summary |
-| Approval step | Control | A human-in-the-loop gate whose friction scales with risk |
-| Tool permissions | Control | Allow, ask first or block per tool, with plain-words risk and a clear way to answer a request |
-| Prompt composer | Control | Modes, model and effort, `/` commands, `@` context, image paste, steering a running agent, and a full voice mode |
-| Agent memory | Control | What the agent remembers: editable, forgettable with undo, and switchable off |
-| Human hand-off | Control | Pass a chat to a person with context, a real queue position and an email fallback |
+You copy the component into your project and own the code. The demos are scripted, so you can try every state without an API key.
 
-Some patterns hold more than one component: for example Plan exports `PlanPreview` and `TaskChecklist`, and Prompt composer also exports `InterruptSteer` and `VoiceInput`. Patterns merged in 0.5.0 (activity indicator, why this answer, feedback thumbs, task checklist, interrupt and steer, voice input) still install from their old URLs, which now serve their last version (0.4.0).
+## Install
 
-The **Playground** (`/playground`) puts them together in one full-screen chat: pick a starter and watch a plan, tool calls, an approval, confidence and sources arrive in the thread. It has dark mode, reset and a desktop/mobile switch.
+In a [shadcn](https://ui.shadcn.com) project with Tailwind CSS v4 and TypeScript:
 
-## Features
+```bash
+npx shadcn@latest add "https://nodeloop.vercel.app/r/approval-step.json"
+```
 
-- **Simulated agents.** A small engine (`src/lib/simulator`) plays scripted event streams on a timer: tokens, tool calls, plans, approvals, confidence, sources. The event shape is close to a real stream, so a live model could replace it without changing the components.
-- **Light and dark.** Components use shadcn-style tokens (`background`, `card`, `muted`, `primary`, ...), so they follow any theme. Each preview has its own light/dark switch.
-- **Desktop and mobile.** Previews switch to a 375px phone frame. Components adapt to their own width with container queries, so they behave the same in a phone-sized panel as on a phone: 44px touch targets and 16px text (no iOS zoom).
-- **Accessible.** Keyboard control for every menu, live regions that announce messages (not every streamed character), visible focus, tooltips for icon buttons, and reduced-motion support.
-- **Copy it your way.** Each page offers an AI-ready prompt (tuned for Claude Code, Codex, Cursor, Replit, Lovable, Bolt.new and v0), the raw code, or a shadcn CLI command.
+[Get started](https://nodeloop.vercel.app/get-started) covers setup, short install names, pinning a version and installing by hand.
 
-## Quick start
+## What you get
+
+- **The exact action.** What will happen, to whom and for how much. The button says it too: "Refund $200", not "OK".
+- **The evidence.** The policy or record behind the request, and when it was checked.
+- **A way to narrow it.** Change $300 to $200 without rejecting and starting over.
+- **A receipt.** Your decision and the real outcome, shown side by side.
+
+It works with a keyboard and screen reader, on phones, in light and dark, and with [your brand colour](https://nodeloop.vercel.app/tokens).
+
+## Status
+
+**Approval** is available now. Twelve more patterns, including streaming, citations, plans and tool timelines, are built and in review. You can read the [design guidance for each one](https://nodeloop.vercel.app/components/streaming-response) now.
+
+## Built with
+
+Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Motion · Lucide icons · shadcn registry
+
+## Run it locally
+
+You need Node 20 or newer.
 
 ```bash
 git clone https://github.com/Guhan3132/nodeloop.git
@@ -47,110 +55,13 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Then open [localhost:3000](http://localhost:3000).
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Build the registry JSON, then the production site |
-| `npm run start` | Serve the production build |
-| `npm run lint` | Lint the project |
-| `npm run registry:build` | Write `public/r/*.json` for the shadcn CLI |
-| `npm run registry:release` | Freeze `public/r/v<version>/` so a release can be pinned |
-| `npm run test:smoke` | Start the production build and check pages, headers and the registry |
-| `npm run new-pattern` | Scaffold a new pattern |
-| `npm test` | Check that every pattern is wired up and installable |
+## Learn more
 
-## Use a pattern in your project
+- [Guide: UX patterns for AI agents](https://nodeloop.vercel.app/guides/agent-ui-patterns)
+- [Example with a real model](./examples/ai-sdk), using the Vercel AI SDK
+- [Contributing](./CONTRIBUTING.md): scripts, project structure and adding a pattern
+- [Security](./SECURITY.md)
 
-Each component is a single file that depends only on React, [`lucide-react`](https://lucide.dev), [`motion`](https://motion.dev) (for some) and a `cn` helper.
-
-**Requirements:** Tailwind CSS v4, TypeScript, and the shadcn theme tokens (`background`, `foreground`, `card`, `muted`, `muted-foreground`, `accent`, `border`, `input`, `ring`, `primary`, `primary-foreground`) with a `.dark` class for dark mode. Put `cn` in `@/lib/utils`.
-
-**New here? See [Get started](https://nodeloop.vercel.app/get-started).**
-
-**With the shadcn CLI** (every pattern is served from the live site):
-
-```bash
-npx shadcn@latest add "https://nodeloop.vercel.app/r/approval-step.json"
-```
-
-**Shorter command.** Add Nodeloop once to `components.json`:
-
-```json
-"registries": {
-  "@nodeloop": "https://nodeloop.vercel.app/r/{name}.json"
-}
-```
-
-Then install by name:
-
-```bash
-npx shadcn@latest add @nodeloop/approval-step
-```
-
-**Pin a release.** Every release is frozen, so a pinned URL never changes. Use `/r/v<version>/<name>.json`, for example:
-
-```bash
-npx shadcn@latest add "https://nodeloop.vercel.app/r/v0.9.0/approval-step.json"
-```
-
-**Or by hand:** open a pattern page, use **Copy code** or **Copy prompt**, and paste it into `components/ui/`.
-
-## Connect a real model
-
-The site's demos are scripted. [examples/ai-sdk](./examples/ai-sdk) wires Streaming response, Tool-call timeline and Approval step to a real model with the Vercel AI SDK (tools that run on their own, and one that waits for approval). It is type-checked in CI, and shown on the [Get started](https://nodeloop.vercel.app/get-started#real-model) page.
-
-## Brand colour and theming
-
-Every component reads shadcn-style colour tokens, so one brand colour restyles all of them in light and dark. Try it with the **Brand** button on the site, then:
-
-```bash
-# a preset (10 samples: blue, graphite, violet, indigo, teal, green, amber, orange, pink, navy)
-npx shadcn@latest add "https://nodeloop.vercel.app/r/theme-violet.json"
-
-# or your own hex, with a wrapper
-npx shadcn@latest add "https://nodeloop.vercel.app/r/theme-brand.json"
-```
-
-```tsx
-<NodeloopTheme brand="#7c3aed">{children}</NodeloopTheme>
-```
-
-Contrast is checked for you, and status colours (success, warning, danger) never follow the brand. See [Tokens and theming](https://nodeloop.vercel.app/tokens) and [Customising components](https://nodeloop.vercel.app/customize) for radius, fonts, spacing, icons and motion.
-
-## Project structure
-
-```
-src/
-  app/                    Pages: gallery, /components/[slug], /playground
-  components/             Site UI: header, gallery, preview frame, copy menu, playground
-  lib/
-    simulator/            The scripted-agent engine and event types
-    prompts.ts            Builds the "Copy prompt" text for each tool
-  registry/
-    index.ts              Pattern metadata: title, why, do/don't, a11y, props
-    usage.ts              Usage snippets and tags
-    <pattern>/
-      <pattern>.tsx       The component you copy
-      demo.tsx            Its scenarios and playground wiring
-scripts/
-  build-registry.mjs      Turns each component into public/r/<slug>.json
-public/r/                 Generated registry files for the shadcn CLI
-```
-
-## Add a pattern
-
-Run `npm run new-pattern -- <slug> "<Title>"` to scaffold one, and see [docs/adding-a-pattern.md](./docs/adding-a-pattern.md) for the full guide and checklist. By hand:
-
-1. Create `src/registry/<slug>/<slug>.tsx` (the component) and `demo.tsx` (scenarios, using `DemoFrame` and the simulator).
-2. Add its entry to `src/registry/index.ts`, a usage snippet and tags to `src/registry/usage.ts`, the demo to `src/registry/demos.tsx`, and a miniature to `src/components/Previews.tsx`.
-3. Run `npm run registry:build` so the CLI file is generated.
-
-## Tech stack
-
-[Next.js](https://nextjs.org) 16 (App Router) · React 19 · TypeScript · [Tailwind CSS](https://tailwindcss.com) v4 · [Motion](https://motion.dev) · [lucide-react](https://lucide.dev)
-
-## License
-
-[MIT](./LICENSE)
+[MIT licensed](./LICENSE)

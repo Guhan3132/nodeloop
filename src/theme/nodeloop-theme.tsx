@@ -4,8 +4,8 @@ import { deriveTheme, themeCss } from "./derive";
 export * from "./derive";
 
 /**
- * Brand theming for Nodeloop. Give it one hex colour and it works out the three tokens a brand
- * touches (primary, primary-foreground, ring) for light and dark, and checks them for contrast:
+ * Brand theming for Nodeloop. Give it one hex colour and it works out the four tokens a brand
+ * touches (primary, primary-foreground, primary-text, ring) for light and dark, and checks them for contrast:
  *
  *   <NodeloopTheme brand="#7c3aed">...components...</NodeloopTheme>
  *
@@ -43,9 +43,3 @@ export function NodeloopTheme({ brand, tintNeutrals, textColor, className, style
     </div>
   );
 }
-
-/** @deprecated The Looply name (0.7.0 and 0.8.0). Renamed to NodeloopTheme in 0.9.0; kept so existing imports keep working. */
-export const LooplyTheme = NodeloopTheme;
-
-/** @deprecated The Agentic UI name (before 0.7.0). Kept so existing imports keep working. */
-export const AgenticTheme = NodeloopTheme;

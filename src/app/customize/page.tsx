@@ -58,7 +58,7 @@ export default function Customize() {
             : a preset, a one-line wrapper, or pasted CSS.
           </p>
           <p>
-            Success, warning and danger have their own tokens (<code>text-success</code>, <code>bg-danger/10</code>, ...). Change them in your stylesheet if
+            Info, success, warning and danger have their own tokens (<code>text-success</code>, <code>bg-danger/10</code>, ...). Change them in your stylesheet if
             your brand has its own status colours, but keep them clearly different from the brand.
           </p>
         </Section>

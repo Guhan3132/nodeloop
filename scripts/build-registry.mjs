@@ -2,7 +2,7 @@
 //   npx shadcn add https://<your-domain>/r/approval-step.json
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -11,9 +11,18 @@ const registryDir = join(root, "src/registry");
 const outDir = join(root, "public/r");
 mkdirSync(outDir, { recursive: true });
 
+// Only released patterns ship. The rest are built but upcoming: the Storybook shows them, the registry does not.
+// index.ts has no imports, so Node can load it directly, like site.ts above.
+const { available } = await import(pathToFileURL(join(registryDir, "index.ts")).href);
 const slugs = readdirSync(registryDir, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && available.includes(d.name))
   .map((d) => d.name);
+
+// Clear the files this script wrote last time, so an item that is no longer released is not served.
+// Only the top level: the pinned releases in public/r/v<version>/ are never touched.
+for (const f of readdirSync(outDir, { withFileTypes: true })) {
+  if (f.isFile() && (f.name.endsWith(".json") || f.name === "checksums.txt")) rmSync(join(outDir, f.name));
+}
 
 // Titles and summaries live in the TypeScript registry; read them without a TS loader.
 const meta = {};
@@ -27,8 +36,9 @@ for (const m of indexSrc.matchAll(entry)) {
 // The shadcn CLI adds only the ones a project is missing and never overwrites existing values,
 // so a project that already ran `shadcn init` keeps its own theme.
 const tokenList = JSON.parse(readFileSync(join(root, "src/lib/tokens.json"), "utf8")).tokens;
-// The site's own stylesheet comes from the same list, so the previews show exactly what installs.
-const { tokenCss, themeInlineCss } = await import(pathToFileURL(join(root, "src/theme/token-css.ts")).href);
+// The site's own stylesheet comes from the same list. A token with an `installed` value (primary-text) ships
+// that one instead, so it follows the brand colour a project already has.
+const { tokenCss, themeInlineCss, installedValue } = await import(pathToFileURL(join(root, "src/theme/token-css.ts")).href);
 writeFileSync(
   join(root, "src/app/tokens.css"),
   [
@@ -59,9 +69,12 @@ writeFileSync(
   )}\n`,
 );
 
+// The CLI maps a token to a Tailwind colour only when its value looks like a colour. A var(...) value (danger) does not,
+// so its mapping is spelled out. Without it, text-danger and bg-danger/10 do nothing in the project.
 const cssVars = {
-  light: Object.fromEntries(tokenList.map((t) => [t.name, t.light])),
-  dark: Object.fromEntries(tokenList.map((t) => [t.name, t.dark])),
+  theme: Object.fromEntries(tokenList.filter((t) => installedValue(t, "light").startsWith("var(")).map((t) => [`color-${t.name}`, `var(--${t.name})`])),
+  light: Object.fromEntries(tokenList.map((t) => [t.name, installedValue(t, "light")])),
+  dark: Object.fromEntries(tokenList.map((t) => [t.name, installedValue(t, "dark")])),
 };
 
 const index = [];
@@ -147,7 +160,7 @@ for (const sample of sampleThemes) {
     categories: ["theme"],
     cssVars: { light: t.light, dark: t.dark },
     docs: [
-      "Changes only the brand tokens (primary, primary-foreground, ring). Status colours and neutrals are not touched.",
+      "Changes only the brand tokens (primary, primary-foreground, primary-text, ring). Status colours and neutrals are not touched.",
       t.report.statusClash ? `Note: this colour is close to the ${t.report.statusClash} status colour. Check that badges and errors still stand out.` : "",
     ]
       .filter(Boolean)

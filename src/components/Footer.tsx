@@ -1,69 +1,60 @@
-"use client";
-
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { usePathname } from "next/navigation";
+import { CHANGELOG_HREF, INSTALL_COMMAND, PATTERNS_HREF } from "@/components/landing/content";
+import { focusRing } from "@/components/landing/ui";
+import { REPO_URL } from "@/lib/site";
 
-const repo = "https://github.com/Guhan3132/nodeloop";
+type FooterLink = { href: string; label: string; external?: boolean };
 
-const columns = [
+const columns: { title: string; links: FooterLink[] }[] = [
   {
-    title: "Explore",
+    title: "Product",
     links: [
-      { href: "/#patterns", label: "Patterns" },
-      { href: "/playground", label: "Playground" },
-      { href: "/get-started", label: "Get started" },
-      { href: "/tokens", label: "Tokens and theming" },
-      { href: "/customize", label: "Customising" },
-    ],
-  },
-  {
-    title: "Project",
-    links: [
+      { href: PATTERNS_HREF, label: "Patterns" },
+      { href: "/tokens", label: "Foundations" },
+      { href: CHANGELOG_HREF, label: "Changelog", external: true },
       { href: "/about", label: "About" },
-      { href: repo, label: "GitHub", external: true },
-      { href: `${repo}/blob/main/CHANGELOG.md`, label: "Changelog", external: true },
     ],
   },
   {
-    title: "Contribute",
+    title: "Resources",
     links: [
-      { href: `${repo}/blob/main/CONTRIBUTING.md`, label: "Contributing", external: true },
-      { href: `${repo}/issues/new/choose`, label: "Request a pattern", external: true },
-      { href: `${repo}/security/advisories/new`, label: "Report a vulnerability", external: true },
+      { href: `${PATTERNS_HREF}#sb-guidance`, label: "Guidance" },
+      { href: "/#patterns", label: "Roadmap" },
+      { href: REPO_URL, label: "GitHub", external: true },
+      { href: `${REPO_URL}/blob/main/CONTRIBUTING.md`, label: "Contributing", external: true },
+      { href: `${REPO_URL}/security/advisories/new`, label: "Report a vulnerability", external: true },
     ],
   },
 ];
 
-/** Site footer. Hidden on the playground, which fills the screen like a chat app. */
-export function Footer() {
-  const pathname = usePathname();
-  if (pathname === "/playground") return null;
+const linkClass = `-mx-1 inline-flex min-h-11 items-center rounded px-1 text-[13.5px] text-[#3a3a40] hover:text-foreground sm:min-h-7 ${focusRing}`;
 
+/** Site footer, as on canvas board 13: brand and two link columns, then a fine print row. */
+export function Footer() {
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="border-t border-border">
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 pb-10 pt-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-10 lg:px-14">
         <div>
-          <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-            <Logo size={24} />
-            Nodeloop
-          </Link>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Open-source UX patterns for AI agents. Click them, break them, copy them.
+          <p className="flex items-center gap-2.5 text-base font-semibold tracking-[-0.01em]">
+            <Logo size={24} className="shrink-0" />
+            <span aria-hidden>Nodeloop</span>
           </p>
+          <p className="mt-3 max-w-[240px] text-[13.5px] leading-[1.55] text-muted-foreground">UI patterns for agents that ask before they act.</p>
         </div>
+
         {columns.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{c.title}</h2>
-            <ul className="mt-3 space-y-1">
+            <h2 className="mb-1.5 text-xs font-semibold">{c.title}</h2>
+            <ul className="flex flex-col sm:gap-1">
               {c.links.map((l) => (
                 <li key={l.label}>
-                  {"external" in l ? (
-                    <a href={l.href} target="_blank" rel="noreferrer" className="-mx-1 block rounded px-1 py-1.5 text-sm text-foreground/80 hover:text-foreground hover:underline">
+                  {l.external ? (
+                    <a href={l.href} className={linkClass}>
                       {l.label}
                     </a>
                   ) : (
-                    <Link href={l.href} className="-mx-1 block rounded px-1 py-1.5 text-sm text-foreground/80 hover:text-foreground hover:underline">
+                    <Link href={l.href} className={linkClass}>
                       {l.label}
                     </Link>
                   )}
@@ -72,11 +63,13 @@ export function Footer() {
             </ul>
           </nav>
         ))}
+
       </div>
-      <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-4 text-xs text-muted-foreground">
-          <span>MIT licensed. Built by Guhan3132.</span>
-          <span>Anonymous page-view analytics only. No cookies.</span>
+
+      <div className="border-t border-dashed border-border">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-5 py-4 text-[12.5px] text-muted-foreground sm:px-10 md:flex-row md:items-center md:justify-between lg:px-14">
+          <span>© 2026 Nodeloop · MIT licence · No cookies, anonymous page views only</span>
+          <code className="hidden select-all truncate font-mono text-xs md:block md:max-w-[50%]">{INSTALL_COMMAND}</code>
         </div>
       </div>
     </footer>

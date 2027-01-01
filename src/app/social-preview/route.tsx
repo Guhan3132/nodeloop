@@ -12,8 +12,8 @@ export function GET() {
           <LogoOg size={58} color="#18181b" />
           <div style={{ fontSize: 52, fontWeight: 600, letterSpacing: -1.6 }}>nodeloop</div>
         </div>
-        <div style={{ marginTop: 44, fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>UX patterns for AI agents you can feel.</div>
-        <div style={{ marginTop: 30, fontSize: 34, color: "#52525b" }}>Open-source React components. Live, copyable, shadcn-ready.</div>
+        <div style={{ marginTop: 44, fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{"Agents that ask before they\u00a0act."}</div>
+        <div style={{ marginTop: 30, fontSize: 34, color: "#52525b" }}>A React approval card for AI agent actions, open source.</div>
       </div>
     ),
     { width: 1280, height: 640 },

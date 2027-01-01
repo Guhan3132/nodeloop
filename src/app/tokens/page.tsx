@@ -28,6 +28,7 @@ const PAIRS: { label: string; fg: string; bg: string | [string, number]; kind: "
   { label: "Secondary text on muted", fg: "muted-foreground", bg: "muted", kind: "text" },
   { label: "Button text on primary", fg: "primary-foreground", bg: "primary", kind: "text" },
   { label: "Focus ring on a card", fg: "ring", bg: "card", kind: "ui" },
+  { label: "Info on its tint", fg: "info", bg: ["info", 0.1], kind: "text" },
   { label: "Success on its tint", fg: "success", bg: ["success", 0.1], kind: "text" },
   { label: "Warning on its tint", fg: "warning", bg: ["warning", 0.1], kind: "text" },
   { label: "Danger on its tint", fg: "danger", bg: ["danger", 0.1], kind: "text" },
@@ -83,6 +84,7 @@ function Preview() {
             <span className="block h-full w-2/3 rounded-full bg-primary" />
           </span>
           <div className="flex flex-wrap gap-3 text-sm">
+            <span className="text-info">Running</span>
             <span className="text-success">✓ Approved</span>
             <span className="text-warning">Retrying in 3s</span>
             <span className="text-danger">Failed</span>
@@ -99,7 +101,7 @@ export default function Tokens() {
       <div className="mx-auto max-w-4xl px-5">
         <h1 className="text-4xl font-semibold sm:text-5xl">Tokens and theming</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          Every component reads its colours from a small set of CSS variables: shadcn&apos;s names, plus <code>success</code>, <code>warning</code> and{" "}
+          Every component reads its colours from a small set of CSS variables: shadcn&apos;s names, plus <code>info</code>, <code>success</code>, <code>warning</code> and{" "}
           <code>danger</code> for status. Change them and every pattern follows, in light and dark. Try the <strong className="text-foreground">Brand</strong>{" "}
           button at the bottom left: this page follows it.
         </p>
@@ -107,8 +109,8 @@ export default function Tokens() {
 
         <H2 id="brand">Use your brand colour</H2>
         <p className="mt-3 text-muted-foreground">
-          A brand colour changes three tokens: <code>primary</code>, <code>primary-foreground</code> and <code>ring</code>. Button text is picked for contrast
-          (or kept white, with the button darkened until it passes), the focus ring is darkened if your colour is too light to see on white, and in dark mode a
+          A brand colour changes four tokens: <code>primary</code>, <code>primary-foreground</code>, <code>primary-text</code> and <code>ring</code>. Button text is picked for contrast
+          (or kept white, with the button darkened until it passes), text and links in your colour get a shade that reaches 4.5:1, the focus ring is darkened if your colour is too light to see on white, and in dark mode a
           colour that would disappear is lightened. Status colours and neutrals are never changed. Pick one of three ways:
         </p>
 
@@ -277,7 +279,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           for Figma plugins and Style Dictionary.
         </p>
         <div className="mt-3 space-y-3">
-          <CodeBlock code={`${tokenCss(tokenData.tokens)}\n\n${themeInlineCss(tokenData.tokens)}`} file="globals.css" />
+          <CodeBlock code={`${tokenCss(tokenData.tokens, { installed: true })}\n\n${themeInlineCss(tokenData.tokens)}`} file="globals.css" />
         </div>
 
         <p className="mt-10 text-sm text-muted-foreground">

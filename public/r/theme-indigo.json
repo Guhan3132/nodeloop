@@ -12,13 +12,15 @@
     "light": {
       "primary": "oklch(0.5106 0.2301 276.97)",
       "primary-foreground": "oklch(1 0 0)",
+      "primary-text": "oklch(0.5106 0.2301 276.97)",
       "ring": "oklch(0.5106 0.2301 276.97)"
     },
     "dark": {
-      "primary": "oklch(0.5306 0.23 277.07)",
+      "primary": "oklch(0.5446 0.23 276.93)",
       "primary-foreground": "oklch(1 0 0)",
-      "ring": "oklch(0.5306 0.23 277.07)"
+      "primary-text": "oklch(0.6528 0.1876 278.17)",
+      "ring": "oklch(0.5446 0.23 276.93)"
     }
   },
-  "docs": "Changes only the brand tokens (primary, primary-foreground, ring). Status colours and neutrals are not touched."
+  "docs": "Changes only the brand tokens (primary, primary-foreground, primary-text, ring). Status colours and neutrals are not touched."
 }
