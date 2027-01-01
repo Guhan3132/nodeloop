@@ -15,7 +15,7 @@ export type Pattern = {
 };
 
 /** Patterns added in this release get a "New" badge. */
-export const LATEST_RELEASE = "1.0.0";
+export const LATEST_RELEASE = "1.1.0";
 
 export const categories: Category[] = ["Respond", "Trust", "Act", "Control"];
 
@@ -95,6 +95,7 @@ export const patterns: Pattern[] = [
       { name: "onReject / onFeedback", type: "(feedback?) => void", desc: "Rejection never requires a reason" },
       { name: "onRevise", type: "({ requestId, revision, values, note }) => void", desc: "Edits come back as a new revision for review" },
       { name: "onDefer / onRoute / onWithdraw / onCancel / onRetry / onCheck / onRefresh", type: "() => void", desc: "Shown only when passed and when the state allows it" },
+      { name: "buttons", type: "{ approve?, reject? }: primary | danger | danger-outline | outline", desc: "Changes how the action and Reject look. The order is fixed: the main action is always last. By default a risky action is solid red" },
       { name: "notAuthorized", type: "{ reason, routeLabel?, onRoute? }", desc: "Hides the decision for a reviewer who may not decide" },
     ],
   },
