@@ -13,5 +13,5 @@ export const REPO_URL = "https://github.com/Guhan3132/nodeloop";
  * 1.0.0 is the first release; nothing before it is recorded. Set its date to the day it goes live.
  */
 export const RELEASES: Record<string, string> = {
-  "1.0.0": "2026-12-31",
+  "1.0.0": "2027-01-01",
 };

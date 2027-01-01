@@ -2,5 +2,5 @@
   "name": "@nodeloop",
   "homepage": "https://nodeloop.vercel.app",
   "url": "https://nodeloop.vercel.app/r/{name}.json",
-  "description": "Live, copyable UX patterns for AI agents: streaming, trust, approval, planning, chat, memory and hand-off."
+  "description": "An approval card for AI agents: the exact action, the evidence, a way to narrow it, and a receipt of what really ran."
 }
