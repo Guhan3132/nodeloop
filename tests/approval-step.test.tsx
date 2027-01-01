@@ -31,6 +31,10 @@ describe("ApprovalStep decision controls", () => {
     render(<ApprovalStep request={refund()} decision="pending" onApprove={noop} onReject={noop} onRevise={noop} onRoute={noop} routeLabel="Send to a manager" />);
     const names = screen.getAllByRole("button").map((b) => b.textContent?.trim());
     expect(names).toEqual(["Edit", "Send to a manager", "Reject", "Refund $200"]);
+    // cn() doesn't merge classes, so a second text colour would override the red.
+    const reject = screen.getByRole("button", { name: "Reject" });
+    expect(reject).toHaveClass("text-danger");
+    expect(reject).not.toHaveClass("text-foreground");
   });
 
   it("ignores clicks before arming and submits once per revision", async () => {
