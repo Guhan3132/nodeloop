@@ -51,7 +51,7 @@ const blocked: ApprovalRequest = {
     {
       tone: "block",
       title: "Over your limit",
-      text: "Refund policy v4, §2.1: support can refund up to $200 per order without a manager.",
+      text: "Refund policy v4, section 2.1: support can refund up to $200 per order without a manager.",
       source: "Refund policy v4",
       checkedAt: "today, 10:42",
     },
@@ -74,7 +74,7 @@ const rev2: ApprovalRequest = {
     { name: "to", label: "Refund to", value: "Visa •••• 4417 (original payment)" },
   ],
   evidence: [
-    { tone: "ok", title: "Within your limit", text: "Refund policy v4, §2.1 allows up to $200.", source: "Refund policy v4", checkedAt: "today, 10:44", onOpen: noop, openLabel: "Open policy" },
+    { tone: "ok", title: "Within your limit", text: "Refund policy v4, section 2.1 allows up to $200.", source: "Refund policy v4", checkedAt: "today, 10:44", onOpen: noop, openLabel: "Open policy" },
   ],
   previous: { revision: 1, summary: "Refund $300.00", status: "replaced" },
 };

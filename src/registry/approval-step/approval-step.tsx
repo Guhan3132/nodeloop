@@ -67,7 +67,7 @@ export type ApprovalRequest = {
   waiting?: string;
   /** What happens with no answer, such as "Expires at 18:00; nothing is refunded." */
   ifNoResponse?: string;
-  /** Approval is not allowed (policy, limits). The reason is shown and Approve stays visible but disabled. */
+  /** Approval is not allowed (policy, limits). The action button is hidden, the reason is shown, and `alternatives` offer what can run. */
   blocked?: string;
   /** Text of a deliberate acknowledgement for consequential actions. Approve unlocks once it is ticked. */
   confirm?: string;
@@ -796,11 +796,8 @@ export function ApprovalStep(props: Props) {
               </div>
             </div>
           )}
-          {/* Reject first and the decision last, so the safe choice comes first in reading and tab order. */}
+          {/* Changes on the left; the decision on the right, with Reject beside the action so the choice reads as a pair. */}
           <div className="flex flex-wrap items-center gap-2">
-            <button ref={safeRef} type="button" onClick={() => onReject()} className={secondary}>
-              {r.items ? "Don't do any" : "Reject"}
-            </button>
             {onRevise && editable.length > 0 && (
               <button ref={editRef} type="button" onClick={() => startEdit()} className={secondary}>
                 <Pencil size={14} aria-hidden /> Edit
@@ -817,21 +814,33 @@ export function ApprovalStep(props: Props) {
               </button>
             )}
             <span className="flex flex-wrap items-center gap-2 sm:ml-auto">
-              {/* aria-disabled, not disabled: a blocked action stays reachable so keyboard users hear why. */}
-              <button
-                type="button"
-                onClick={approve}
-                aria-disabled={!canApprove || undefined}
-                aria-describedby={approveBlockedReason ? `${uid}-blocked` : undefined}
-                className={cn(
-                  r.safer || needsAck ? cn(secondary, "border-danger/50 text-danger") : r.uncertain ? secondary : primary,
-                  "aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-muted aria-disabled:text-muted-foreground",
-                )}
-              >
-                {label}
+              <button ref={safeRef} type="button" onClick={() => onReject()} className={cn(secondary, "border-danger/60 text-danger hover:bg-danger/5")}>
+                {r.items ? "Don't do any" : "Reject"}
               </button>
+              {/* A blocked action isn't shown at all: only what can run is offered, and the reason line says why. */}
+              {!r.blocked && (
+                /* aria-disabled, not disabled: an action waiting on a tick stays reachable so keyboard users hear why. */
+                <button
+                  type="button"
+                  onClick={approve}
+                  aria-disabled={!canApprove || undefined}
+                  aria-describedby={approveBlockedReason ? `${uid}-blocked` : undefined}
+                  className={cn(
+                    r.safer || needsAck ? cn(secondary, "border-danger/50 text-danger") : r.uncertain ? secondary : primary,
+                    "aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-muted aria-disabled:text-muted-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              )}
               {r.alternatives?.map((a) => (
-                <button key={a.label} type="button" onClick={() => (a.draft ? startEdit(a.draft) : a.onSelect?.())} className={r.blocked ? primary : secondary}>
+                <button
+                  key={a.label}
+                  type="button"
+                  onClick={() => (a.draft ? startEdit(a.draft) : a.onSelect?.())}
+                  aria-describedby={r.blocked ? `${uid}-blocked` : undefined}
+                  className={r.blocked ? primary : secondary}
+                >
                   {a.label}
                 </button>
               ))}
@@ -844,7 +853,7 @@ export function ApprovalStep(props: Props) {
           </div>
           {approveBlockedReason && (
             <p id={`${uid}-blocked`} className="text-xs text-muted-foreground">
-              {label} is unavailable: {approveBlockedReason}
+              {r.blocked ? <>{label} can&apos;t be approved here: {r.blocked}</> : <>{label} is unavailable: {approveBlockedReason}</>}
             </p>
           )}
         </div>

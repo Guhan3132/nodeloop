@@ -40,7 +40,7 @@ const refund: ApprovalRequest = {
     { name: "amount", label: "Amount", value: "$300.00 USD", editable: { draft: "300.00" } },
     { name: "to", label: "Refund to", value: "Visa •••• 4417" },
   ],
-  evidence: [{ tone: "block", title: "Over your limit", text: "Policy v4 §2.1: up to $200.", checkedAt: "10:42" }],
+  evidence: [{ tone: "block", title: "Over your limit", text: "Policy v4, section 2.1: up to $200.", checkedAt: "10:42" }],
   impact: ["Money leaves the store account and can't be pulled back."],
   blocked: "it is above the $200 policy limit.",
   alternatives: [{ label: "Change to $200", draft: { amount: "200.00" } }],

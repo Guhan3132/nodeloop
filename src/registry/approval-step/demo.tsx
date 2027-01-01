@@ -53,7 +53,7 @@ export const refund1: ApprovalRequest = {
       title: "Over your limit",
       text: (
         <>
-          Refund policy v4, §2.1: support can refund up to <b>$200</b> per order without a manager.
+          Refund policy v4, section 2.1: support can refund up to <b>$200</b> per order without a manager.
         </>
       ),
       source: "Refund policy v4",
@@ -80,7 +80,7 @@ function revise(from: ApprovalRequest, value: string, note = ""): ApprovalReques
       ...(note ? [{ name: "note", label: "Your note", value: note }] : []),
     ],
     unchanged: "Unchanged: Visa •••• 4417, order #48213, reason.",
-    evidence: [{ tone: "ok", title: "Within policy", text: "Refund policy v4, §2.1 · limit $200", checkedAt: "10:46" }],
+    evidence: [{ tone: "ok", title: "Within policy", text: "Refund policy v4, section 2.1 · limit $200", checkedAt: "10:46" }],
     impact: [`${amount} leaves the store account. It can't be pulled back once sent.`, "One refund only. This does not allow future refunds."],
     blocked: undefined,
     alternatives: undefined,

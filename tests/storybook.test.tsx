@@ -70,8 +70,8 @@ describe("Approval story", () => {
     const panel = () => screen.getByRole("tabpanel");
     const open = (name: string) => user.click(screen.getByRole("tab", { name }));
 
-    // Blocked: the policy limit disables the refund and offers the narrower option.
-    expect(within(panel()).getByRole("button", { name: "Refund $300" })).toHaveAttribute("aria-disabled", "true");
+    // Blocked: the policy limit leaves the refund out and offers the narrower option.
+    expect(within(panel()).queryByRole("button", { name: "Refund $300" })).not.toBeInTheDocument();
     expect(within(panel()).getByRole("button", { name: "Change to $200" })).toBeEnabled();
 
     await open("Editing");
