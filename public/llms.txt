@@ -3,6 +3,17 @@
 > Open-source React UI patterns (MIT) for AI agents that act. The first release ships one pattern, Approval: a decision card that shows the exact action, the evidence and the impact, lets people narrow or correct it, and keeps what they approved apart from what actually ran. More patterns (streaming, tool timeline, plan, citations and others) are upcoming: they are listed on the Patterns pages but have no code or install yet. Built with React and Tailwind, installable with the shadcn CLI.
 
 Source: https://github.com/Guhan3132/nodeloop
+Everything in one file (guidance, props, usage code): https://nodeloop.vercel.app/llms-full.txt
+
+## Install
+
+Add Approval to a React project with the shadcn CLI (needs Tailwind CSS v4 and the shadcn theme tokens):
+
+```bash
+npx shadcn@latest add "https://nodeloop.vercel.app/r/v1.0.0/approval-step.json"
+```
+
+Drop `/v1.0.0` from the URL to always get the latest version.
 
 ## Patterns
 
@@ -20,3 +31,7 @@ Source: https://github.com/Guhan3132/nodeloop
 Released patterns have a live demo, the source code and usage notes. Upcoming patterns show what they will do and are not indexed until they are released.
 
 - [Full sitemap](https://nodeloop.vercel.app/sitemap.xml)
+
+## Optional
+
+- [llms-full.txt](https://nodeloop.vercel.app/llms-full.txt): Approval's full guidance, do and don't lists, accessibility notes, props and a usage example, plus the upcoming patterns
